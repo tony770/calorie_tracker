@@ -231,16 +231,8 @@ A mobile-first, installable web app where **workouts and weight are as fast to l
   - Profile
   - The bottom tab bar and the resume-workout bar are visible across tabs.
 
-### Build order (vertical slices, each polished before the next)
-1. Foundation and deploy
-2. Auth, profile, onboarding
-3. Design system and motion basics
-4. Weight
-5. Workouts
-6. Cardio and burn
-7. Food
-8. Celebrations and streaks
-9. Demo accounts
+### Build order
+Vertical slices, each polished (motion included) before it counts as done. Order and blockers live in the tickets.
 
 ## Testing Decisions
 
@@ -296,7 +288,5 @@ A mobile-first, installable web app where **workouts and weight are as fast to l
 
 ## Further Notes
 
-- The author is learning to code and directing AI to implement this. Every implementation should end with a short explanation of its key choices mapped to ADRs, so the author can defend them in interviews.
 - Burn estimates are deliberately simple and labeled as estimates. Accuracy matters less than consistency and honesty.
-- Required external setup the author must do: a Google OAuth client, a USDA FoodData Central API key, a GitHub repository, and approving the Railway project and deploys.
 - Implementation tickets live in `issues/` (01–24), each declaring its blockers.

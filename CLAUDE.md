@@ -11,3 +11,7 @@ Default triage vocabulary (needs-triage, needs-info, ready-for-agent, ready-for-
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Implementation handoff
+
+Finish each ticket with a short list of its key design choices, each mapped to the ADR it follows (or flagged as a new decision).
