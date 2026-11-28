@@ -1,0 +1,75 @@
+# Glossary
+
+Domain terms for the calorie tracker. Use these words in code, issues, and tests; avoid the listed synonyms.
+
+## Time
+
+- **Local date**: the calendar day an entry belongs to, in the user's time zone, set by the client. All daily totals, streaks, and history group by local date. Every entry also stores `logged_at` (exact instant, `timestamptz`). _Avoid: "day" meaning a UTC date._
+- **Today**: the current local date for the user. Users may log to a past local date.
+
+## Profile and goals
+
+- **Profile**: a user's units preference, height, time zone, and current calorie goal.
+- **Calorie goal**: target kcal for a local date. Stored as a history (`calorie_goal`, `effective_from`); each day uses the goal effective on that date.
+- **Protein target**: optional daily protein goal in grams.
+- **Display units**: `metric` or `imperial`. Storage is always metric (see ADR-0009).
+
+## Food
+
+- **Food**: a nutrition record in our own `foods` table (kcal, protein, carbs, fat per 100 g, plus portions). Sourced from USDA, custom, or quick-add.
+- **USDA food**: a food copied from USDA FoodData Central the first time any user logs it. _Avoid: "product", "item"._
+- **Custom food**: a food a user creates by hand.
+- **Quick-add**: a food log with just kcal (and optional macros), no food record.
+- **Portion**: a named unit for a food (e.g. "1 cup", "1 large"), with its gram weight. Grams are always available.
+- **Serving**: portion × quantity chosen when logging.
+- **Food log**: one logged serving, assigned to a meal and local date. Stores a snapshot of its kcal and macros at log time (ADR-0007).
+- **Meal**: one of `breakfast`, `lunch`, `dinner`, `snacks`.
+- **Recent food** / **Favorite food**: shortcuts for one-tap re-log, remembering the last serving used.
+- **Diary**: the food logs for a local date, grouped by meal.
+
+## Workouts
+
+- **Exercise**: a movement in the catalog (global starter list or user-created). Sets reference exercises by ID. _Avoid: "lift" as a data term._
+- **Exercise type**: `weighted`, `bodyweight` (reps, optional added weight), or `dumbbell` (weight is per hand).
+- **Workout**: one lifting session: ordered exercises, each with sets. Has a start, end, and duration.
+- **Active workout**: a workout in progress. Lives in browser storage until finished, then syncs (ADR-0004).
+- **Set**: reps × weight for one exercise in a workout. Either a **working set** or a **warm-up set**.
+- **Warm-up set**: excluded from PRs and from working-set prefill.
+- **Last session**: the most recent finished workout containing a given exercise. Its set N prefills set N of the same kind now.
+- **Template**: a saved list of exercises with set counts (never weights). Created via "save as template" from a finished workout.
+- **Rest timer**: countdown started automatically when a set is logged; default 2:00, per-exercise override.
+- **e1RM**: estimated one-rep max, Epley: `weight × (1 + reps/30)`. Only for sets with reps ≤ 12.
+- **PR**: a set that beats all prior working sets of that exercise on e1RM (primary) or on heaviest weight (secondary badge). For bodyweight exercises, most reps. Always derived by query, never stored (ADR-0006).
+
+## Cardio and burn
+
+- **Cardio session**: activity + intensity + duration (required) + distance (optional, for pace).
+- **Intensity**: `light`, `moderate`, `hard`; selects a MET value per activity from the Compendium of Physical Activities.
+- **MET**: metabolic equivalent of a task.
+- **Net burn**: `(MET − 1) × body weight kg × hours`. Subtracting 1 removes resting energy already in the calorie goal (ADR-0005). _Avoid: "calories burned" meaning gross MET._
+- **Lifting burn**: net burn for a workout using resistance-training MET ≈ 3.5.
+- **Workout duration**: first set to last set plus a buffer, editable before saving. Auto-closed after ~3 h of no activity.
+- **Burn weight**: the latest weigh-in on or before the activity's local date.
+
+## Weight
+
+- **Weigh-in**: one body-weight reading per local date; a second one that day replaces the first.
+- **Trend weight**: exponential moving average of weigh-ins (α ≈ 0.1). The trend line is the primary signal; raw weigh-ins are faint dots.
+
+## Dashboard
+
+- **Eaten**: sum of food log kcal for today.
+- **Burned**: sum of net burn for today (displayed with "≈").
+- **Remaining**: `calorie goal − eaten + burned`.
+- **Over goal**: remaining < 0. Shown neutrally as "N over" with a second ring lap in a soft color; never red.
+
+## Engagement
+
+- **Streak**: consecutive local dates with at least one logged entry (food, workout, cardio, or weigh-in).
+- **Grace day**: one missed day per rolling week that does not break a streak.
+- **Weekly workouts**: count of workouts this week, shown instead of a daily workout streak.
+- **Celebration**: a small non-blocking animation for a finished workout, a PR, or a streak milestone.
+
+## Accounts
+
+- **Demo account**: a throwaway account created per "Try demo" click, seeded with ~60 days of history, deleted after 24 h.
