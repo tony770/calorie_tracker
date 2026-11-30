@@ -8,7 +8,8 @@ import jakarta.persistence.Table;
 @Table(name = "app_status")
 class AppStatus {
 
-    static final short CURRENT = 1;
+    /** app_status holds exactly one row. */
+    static final short ONLY_ROW_ID = 1;
 
     @Id
     private Short id;

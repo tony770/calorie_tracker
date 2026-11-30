@@ -22,7 +22,7 @@ class StatusController {
     @Transactional(readOnly = true)
     @Operation(summary = "Health message read from the database")
     StatusResponse status() {
-        AppStatus status = statuses.findById(AppStatus.CURRENT)
+        AppStatus status = statuses.findById(AppStatus.ONLY_ROW_ID)
                 .orElseThrow(() -> new IllegalStateException("app_status row missing; check migrations"));
         return new StatusResponse(status.message());
     }

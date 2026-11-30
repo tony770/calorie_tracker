@@ -63,7 +63,7 @@ The reasoning behind each choice is recorded as an Architecture Decision Record 
 createdb -U postgres calorie_tracker            # once
 cd backend
 ./mvnw package -DskipITs                         # builds Angular + jar
-java -jar target/calorie-tracker-0.0.1-SNAPSHOT.jar
+java -jar target/calorie-tracker.jar
 ```
 
 Open <http://localhost:8080>. The API is under `/api`, OpenAPI JSON at `/v3/api-docs`, Swagger UI at `/swagger-ui.html`. Flyway applies migrations on startup.

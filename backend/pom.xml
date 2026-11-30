@@ -78,6 +78,8 @@
   </dependencies>
 
   <build>
+    <!-- Stable jar name, so e2e and deploys don't depend on the version -->
+    <finalName>calorie-tracker</finalName>
     <plugins>
       <plugin>
         <groupId>org.springframework.boot</groupId>

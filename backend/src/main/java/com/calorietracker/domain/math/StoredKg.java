@@ -6,7 +6,7 @@ import java.math.RoundingMode;
 /** Weights are stored in kg as numeric(7,3) (ADR-0009). */
 public final class StoredKg {
 
-    public static final int SCALE = 3;
+    private static final int SCALE = 3;
 
     private StoredKg() {}
 

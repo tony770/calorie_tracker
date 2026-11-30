@@ -6,7 +6,7 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${port}`;
 export default defineConfig({
   testDir: './tests',
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  retries: 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
@@ -18,7 +18,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `java -jar ../backend/target/calorie-tracker-0.0.1-SNAPSHOT.jar --server.port=${port}`,
+        command: `java -jar ../backend/target/calorie-tracker.jar --server.port=${port}`,
         url: `${baseURL}/api/status`,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

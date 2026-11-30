@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-  pull_request:
 
 jobs:
   test:
@@ -42,15 +41,14 @@ jobs:
             frontend/package-lock.json
             e2e/package-lock.json
 
-      - name: 'Seam 3: frontend unit tests'
-        working-directory: frontend
-        run: |
-          npm ci
-          npm test -- --watch=false
-
+      # Also runs `npm ci` + the Angular build in frontend/ and bundles it into the jar.
       - name: 'Seams 1 + 2: build app, domain unit tests, HTTP integration tests'
         working-directory: backend
         run: ./mvnw -B verify
+
+      - name: 'Seam 3: frontend unit tests'
+        working-directory: frontend
+        run: npm test -- --watch=false
 
       - name: Install Playwright browser
         working-directory: e2e

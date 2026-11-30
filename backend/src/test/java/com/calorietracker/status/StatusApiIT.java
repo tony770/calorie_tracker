@@ -16,16 +16,18 @@ import org.springframework.http.ResponseEntity;
 @Import(TestcontainersConfiguration.class)
 class StatusApiIT {
 
+    /** The response shape an API client sees. */
+    record Status(String message) {}
+
     @Autowired
     TestRestTemplate http;
 
     @Test
     void statusEndpointReturnsTheMessageStoredInPostgres() {
-        ResponseEntity<String> response = http.getForEntity("/api/status", String.class);
+        ResponseEntity<Status> response = http.getForEntity("/api/status", Status.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody())
-                .isEqualTo("{\"message\":\"Calorie tracker is up and connected to Postgres\"}");
+        assertThat(response.getBody().message()).isEqualTo("Calorie tracker is up and connected to Postgres");
     }
 
     @Test
