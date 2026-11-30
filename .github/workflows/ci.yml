@@ -41,6 +41,24 @@ jobs:
             frontend/package-lock.json
             e2e/package-lock.json
 
+      # The Maven wrapper downloads Maven itself; cache it and retry, since a
+      # single failed download otherwise fails the whole run.
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Download Maven via wrapper (with retry)
+        working-directory: backend
+        run: |
+          for attempt in 1 2 3; do
+            ./mvnw -B -v && exit 0
+            echo "Maven download failed (attempt $attempt), retrying in 10s"
+            sleep 10
+          done
+          exit 1
+
       # Also runs `npm ci` + the Angular build in frontend/ and bundles it into the jar.
       - name: 'Seams 1 + 2: build app, domain unit tests, HTTP integration tests'
         working-directory: backend
@@ -64,10 +82,14 @@ jobs:
           SPRING_DATASOURCE_PASSWORD: postgres
         run: npm test
 
-      - name: Upload Playwright report
+      - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
-          path: e2e/playwright-report
+          name: test-reports
+          path: |
+            backend/target/surefire-reports
+            backend/target/failsafe-reports
+            e2e/playwright-report
+          if-no-files-found: ignore
           retention-days: 7
