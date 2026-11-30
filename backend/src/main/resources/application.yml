@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: calorie-tracker
+  datasource:
+    # Local defaults. Deployments override with SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD.
+    url: jdbc:postgresql://localhost:5432/calorie_tracker
+    username: postgres
+    password: postgres
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate

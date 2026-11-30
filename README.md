@@ -4,7 +4,7 @@
 
 A mobile-first web app that combines calorie tracking, a workout log, and weight tracking in one place. Most calorie apps make workout logging tedious and bury weight tracking. This app puts all three on one home screen and makes every log one or two taps.
 
-> **Status:** in planning. The V1 spec, tickets, and design decisions are written; implementation starts with ticket 01.
+> **Status:** early development. The walking skeleton (ticket 01) is in place: one Spring Boot app serving the Angular PWA and a status message read from Postgres.
 
 ## What it does (V1)
 
@@ -42,4 +42,47 @@ The reasoning behind each choice is recorded as an Architecture Decision Record 
 
 ## Running locally
 
-Setup instructions will be added with the first implementation ticket.
+### Prerequisites
+
+- **JDK 21** (the Maven wrapper downloads Maven itself)
+- **Node 24** and npm (only for `ng serve` and running frontend/e2e tests directly; the Maven build downloads its own pinned Node)
+- **Postgres 17** with a `calorie_tracker` database, for running the app and the Playwright tests
+- **Docker**, for the HTTP integration tests (Testcontainers starts a throwaway Postgres)
+
+### Repository layout
+
+| Folder | What it is |
+|---|---|
+| `backend/` | Spring Boot app (Maven). Its build also builds `frontend/` and bundles it into the jar. |
+| `frontend/` | Angular PWA (standalone components, signals). |
+| `e2e/` | Playwright end-to-end tests against the packaged app. |
+
+### Run the app
+
+```sh
+createdb -U postgres calorie_tracker            # once
+cd backend
+./mvnw package -DskipITs                         # builds Angular + jar
+java -jar target/calorie-tracker-0.0.1-SNAPSHOT.jar
+```
+
+Open <http://localhost:8080>. The API is under `/api`, OpenAPI JSON at `/v3/api-docs`, Swagger UI at `/swagger-ui.html`. Flyway applies migrations on startup.
+
+The database defaults to `jdbc:postgresql://localhost:5432/calorie_tracker` as `postgres`/`postgres`. Override with `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`.
+
+For frontend work with live reload, run the backend as above and `npm start` in `frontend/`. The dev server proxies `/api` to port 8080.
+
+### Run the tests
+
+The spec defines four test layers ("seams"). CI runs all four on every push (`.github/workflows/ci.yml`).
+
+| Seam | What it covers | Command |
+|---|---|---|
+| 1. HTTP API | Real HTTP requests against the app on real Postgres (Testcontainers). Classes named `*IT`. Needs Docker. | `cd backend && ./mvnw verify` |
+| 2. Domain math | Plain JUnit tests on pure functions. Classes named `*Test`. | `cd backend && ./mvnw test -Dskip.frontend` |
+| 3. Frontend unit | Angular unit tests (Vitest). | `cd frontend && npm test` |
+| 4. End-to-end | Playwright in a mobile Chrome profile against the packaged jar. Needs Postgres running. | `cd e2e && npm ci && npx playwright install chromium && npm test` |
+
+Seam 4 starts the jar from `backend/target/` itself, so build it first (`./mvnw package -DskipITs`). To point it at an app that is already running, set `E2E_BASE_URL`.
+
+`-Dskip.frontend` skips the Angular build for fast backend-only loops.

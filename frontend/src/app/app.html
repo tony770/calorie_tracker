@@ -1,0 +1,10 @@
+<main>
+  <h1>Calorie Tracker</h1>
+  @if (status.hasValue()) {
+    <p data-testid="status-message">{{ status.value().message }}</p>
+  } @else if (status.error()) {
+    <p data-testid="status-error">Can't reach the server.</p>
+  } @else {
+    <p>Loading…</p>
+  }
+</main>
