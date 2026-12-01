@@ -132,7 +132,8 @@ How a deploy works:
 4. **Health check**: app service **Settings → Deploy → Healthcheck Path**: `/api/status`.
 5. **Deploy only after CI**: app service **Settings → Source**: branch `main`, then turn on **Wait for CI**. Accept the GitHub permissions banner if Railway shows one. The toggle only appears because `ci.yml` lists `main` under `on: push: branches`.
 6. **Public URL**: app service **Settings → Networking → Generate Domain**, target port `8080` (matches the `PORT` variable).
-7. **Usage limit**: on the workspace **Usage** page, choose **Set Usage Limits** and set a hard limit (minimum $10). If the limit is reached, Railway takes the services offline.
+7. **Watch paths**: app service **Settings → Build → Watch Paths**: `/backend/**`, `/frontend/**`, `/Dockerfile`, `/.dockerignore`. Commits that only change docs, tickets or e2e tests then don't redeploy.
+8. **Usage limit**: on the workspace **Usage** page, choose **Set Usage Limits** and set a hard limit (minimum $10). If the limit is reached, Railway takes the services offline.
 
 To check a deploy, open the public URL. It should show "Calorie tracker is up and connected to Postgres".
 
