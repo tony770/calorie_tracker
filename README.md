@@ -4,7 +4,7 @@
 
 A mobile-first web app that combines calorie tracking, a workout log, and weight tracking in one place. Most calorie apps make workout logging tedious and bury weight tracking. This app puts all three on one home screen and makes every log one or two taps.
 
-> **Status:** early development. The walking skeleton (ticket 01) is in place: one Spring Boot app serving the Angular PWA and a status message read from Postgres.
+> **Status:** early development. The walking skeleton (ticket 01) is in place: one Spring Boot app serving the Angular PWA and a status message read from Postgres. It deploys to Railway (ticket 02, see [Deploying](#deploying-railway)).
 
 ## What it does (V1)
 
@@ -86,3 +86,31 @@ The spec defines four test layers ("seams"). CI runs all four on every push (`.g
 Seam 4 starts the jar from `backend/target/` itself, so build it first (`./mvnw package -DskipITs`). To point it at an app that is already running, set `E2E_BASE_URL`.
 
 `-Dskip.frontend` skips the Angular build for fast backend-only loops.
+
+## Deploying (Railway)
+
+The app runs on Railway as one service built from the root [`Dockerfile`](Dockerfile), next to a Railway Postgres database. Every push to `main` deploys, but only after the CI workflow passes.
+
+How a deploy works:
+
+- The image runs with the `prod` profile. It reads the database only from `SPRING_DATASOURCE_URL`, `_USERNAME` and `_PASSWORD`, and refuses to start if any is missing. It never falls back to the localhost defaults.
+- Flyway applies pending migrations when the app starts. The health check (`/api/status`) only passes once migrations have run and Postgres answers, so a broken deploy never replaces the live one.
+- The JVM heap is capped at 320 MB (`JAVA_TOOL_OPTIONS` in the Dockerfile) to keep memory cost predictable. A Railway variable with the same name overrides it.
+- CI's `image` job builds the same Dockerfile and boots it against Postgres, so a broken image fails CI and is never deployed.
+
+### One-time setup
+
+1. **Project**: in Railway, create a project from this GitHub repo. Railway detects the root `Dockerfile`.
+2. **Database**: add a PostgreSQL database to the project (**+ New → Database → PostgreSQL**).
+3. **Variables**: on the app service, add these, using reference variables so no secret is ever committed. Check the variable names in the Postgres service's **Variables** tab.
+   ```
+   SPRING_DATASOURCE_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
+   SPRING_DATASOURCE_USERNAME=${{Postgres.PGUSER}}
+   SPRING_DATASOURCE_PASSWORD=${{Postgres.PGPASSWORD}}
+   ```
+4. **Health check**: app service **Settings → Deploy → Healthcheck Path**: `/api/status`.
+5. **Deploy only after CI**: app service **Settings → Source**: branch `main`, then turn on **Wait for CI**. Accept the GitHub permissions banner if Railway shows one. The toggle only appears because `ci.yml` lists `main` under `on: push: branches`.
+6. **Public URL**: app service **Settings → Networking → Generate Domain**.
+7. **Usage limit**: on the workspace **Usage** page, choose **Set Usage Limits** and set a hard limit (minimum $10). If the limit is reached, Railway takes the services offline.
+
+To check a deploy, open the public URL. It should show "Calorie tracker is up and connected to Postgres".

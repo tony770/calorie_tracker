@@ -1,0 +1,11 @@
+# Only backend/ and frontend/ sources go into the image build.
+.git
+.github
+.scratch
+.vscode
+docs
+e2e
+**/node_modules
+**/target
+frontend/dist
+frontend/.angular

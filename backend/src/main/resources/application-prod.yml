@@ -1,0 +1,6 @@
+# Deployed config (Railway). Active via SPRING_PROFILES_ACTIVE=prod, set in the Dockerfile.
+# The database comes from SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD, which override the
+# localhost defaults in application.yml. RequireDatabaseVariablesInProd stops startup if any is missing.
+server:
+  # Railway tells the app which port to listen on.
+  port: ${PORT:8080}

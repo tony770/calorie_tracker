@@ -2,6 +2,11 @@ name: CI
 
 on:
   push:
+    # Railway's "Wait for CI" only recognises a workflow that lists main explicitly.
+    # '**' keeps CI running on every branch.
+    branches:
+      - main
+      - '**'
 
 jobs:
   test:
@@ -93,3 +98,47 @@ jobs:
             e2e/playwright-report
           if-no-files-found: ignore
           retention-days: 7
+
+  # Builds the production image Railway deploys and checks it boots against Postgres.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Same Postgres as the test job; keep the two blocks in sync.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: calorie_tracker
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build production image
+        run: docker build -t calorie-tracker .
+
+      - name: Smoke test the image (prod profile, PORT from the environment)
+        run: |
+          docker run -d --name app --network host \
+            -e PORT=9090 \
+            -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/calorie_tracker \
+            -e SPRING_DATASOURCE_USERNAME=postgres \
+            -e SPRING_DATASOURCE_PASSWORD=postgres \
+            calorie-tracker
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:9090/api/status | grep -q "connected to Postgres"; then
+              echo "App is up"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs app
+          exit 1
