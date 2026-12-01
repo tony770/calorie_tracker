@@ -4,7 +4,7 @@
 
 **Blocked by:** 01 (Walking skeleton)
 
-**Status:** ready-for-human
+**Status:** resolved
 
 - [x] Google OAuth2/OIDC is the only login; no passwords are stored
 - [x] Sessions are stored in Postgres and carried in an HttpOnly, Secure, SameSite cookie
@@ -35,3 +35,4 @@ Design choices and the ADRs they follow:
 
 Verification: Seam 1 ITs (17), domain/unit tests, frontend unit tests (5) and Playwright (3) pass locally. This machine has no Docker, so the ITs ran against a local Postgres 14 through a temporary, uncommitted override. CI runs them on Testcontainers Postgres 17. The real Google round trip can't be tested automatically and is verified at setup.
 
+**2026-12-01: done.** Deployed `8cf644f` at https://calorietracker-production-0ed32b2f.up.railway.app after CI passed both jobs ([run](https://github.com/tony770/calorie_tracker/actions/runs/46757185406)). `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set as Railway service variables. On the live site, `/api/me` without a session returns 401, the Google redirect URI is `https://…/login/oauth2/code/google`, and `/api/test-login` is refused (403). The author confirmed that signing in with Google and signing out both work on the public URL.
