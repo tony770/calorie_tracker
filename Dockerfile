@@ -13,10 +13,10 @@ RUN useradd --system --no-create-home app
 USER app
 WORKDIR /app
 COPY --from=build /src/backend/target/calorie-tracker.jar app.jar
-# prod profile: database settings must come from SPRING_DATASOURCE_* variables.
 # Capped heap keeps memory (and Railway cost) predictable; Serial GC has the least overhead
-# for a small single-instance app. Override either from Railway variables without rebuilding.
-ENV SPRING_PROFILES_ACTIVE=prod \
-    JAVA_TOOL_OPTIONS="-Xmx320m -XX:+UseSerialGC"
+# for a small single-instance app. Override from Railway variables without rebuilding.
+ENV JAVA_TOOL_OPTIONS="-Xmx320m -XX:+UseSerialGC"
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# The prod profile is always included, whatever SPRING_PROFILES_ACTIVE says: database and Google
+# settings must come from environment variables, and the test login can never be switched on.
+ENTRYPOINT ["java", "-Dspring.profiles.include=prod", "-jar", "app.jar"]

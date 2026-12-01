@@ -14,11 +14,12 @@ export default defineConfig({
   },
   projects: [{ name: 'mobile-chrome', use: { ...devices['Pixel 7'] } }],
   // Seam 4 runs against the real packaged app (build it first: see README).
-  // Database settings come from SPRING_DATASOURCE_* env vars.
+  // Database settings come from SPRING_DATASOURCE_* env vars. The test profile enables the
+  // test login (tests/test-login.ts) that stands in for Google.
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `java -jar ../backend/target/calorie-tracker.jar --server.port=${port}`,
+        command: `java -jar ../backend/target/calorie-tracker.jar --server.port=${port} --spring.profiles.active=test`,
         url: `${baseURL}/api/status`,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

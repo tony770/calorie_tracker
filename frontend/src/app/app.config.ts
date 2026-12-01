@@ -1,11 +1,34 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, isDevMode } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import {
+  ApplicationConfig,
+  EnvironmentProviders,
+  provideBrowserGlobalErrorListeners,
+  isDevMode,
+} from '@angular/core';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+  withXsrfConfiguration,
+} from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
+import { endSessionOn401 } from './session';
+
+/**
+ * HttpClient as the API expects it: on state-changing requests Angular copies the XSRF-TOKEN cookie
+ * Spring Security sets into the X-XSRF-TOKEN header (CSRF protection, ADR-0002).
+ */
+export function provideApiHttpClient(): EnvironmentProviders {
+  return provideHttpClient(
+    withFetch(),
+    withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+    withInterceptors([endSessionOn401]),
+  );
+}
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch()),
+    provideApiHttpClient(),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',

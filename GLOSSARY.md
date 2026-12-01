@@ -72,4 +72,8 @@ Domain terms for the calorie tracker. Use these words in code, issues, and tests
 
 ## Accounts
 
+- **User**: a person who has signed in with Google, identified by Google's stable account id (`sub`), never by email. Every user-owned row carries the user's id; another user's resource is reported as not found.
+- **Session**: the server-side record of a signed-in browser, kept in Postgres and identified by an HttpOnly cookie (ADR-0002). Signing out deletes it.
+- **Test login**: a test-profile-only endpoint that signs a test in as a user without Google. Never available in production.
+
 - **Demo account**: a throwaway account created per "Try demo" click, seeded with ~60 days of history, deleted after 24 h.

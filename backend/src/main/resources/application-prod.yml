@@ -1,6 +1,10 @@
 # Deployed config (Railway). Active via SPRING_PROFILES_ACTIVE=prod, set in the Dockerfile.
 # The database comes from SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD, which override the
-# localhost defaults in application.yml. RequireDatabaseVariablesInProd stops startup if any is missing.
+# localhost defaults in application.yml; Google sign-in from GOOGLE_CLIENT_ID / _SECRET.
+# ProdStartupChecks stops startup if any is missing.
 server:
   # Railway tells the app which port to listen on.
   port: ${PORT:8080}
+  # Railway terminates TLS and forwards X-Forwarded-Proto/Host. Honour them so the OAuth
+  # redirect URI is https://<public domain>/login/oauth2/code/google, not http://<internal>.
+  forward-headers-strategy: framework

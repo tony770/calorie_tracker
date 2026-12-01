@@ -2,3 +2,16 @@ main {
   font-family: system-ui, sans-serif;
   padding: 1.5rem;
 }
+
+.sign-in,
+button {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}

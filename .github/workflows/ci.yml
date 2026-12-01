@@ -126,6 +126,7 @@ jobs:
       - name: Build production image
         run: docker build -t calorie-tracker .
 
+      # prod refuses to start without the Google variables; placeholders are enough to boot.
       - name: Smoke test the image (prod profile, PORT from the environment)
         run: |
           docker run -d --name app --network host \
@@ -133,6 +134,8 @@ jobs:
             -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/calorie_tracker \
             -e SPRING_DATASOURCE_USERNAME=postgres \
             -e SPRING_DATASOURCE_PASSWORD=postgres \
+            -e GOOGLE_CLIENT_ID=ci-placeholder \
+            -e GOOGLE_CLIENT_SECRET=ci-placeholder \
             calorie-tracker
           for attempt in $(seq 1 30); do
             if curl -fsS http://localhost:9090/api/status | grep -q "connected to Postgres"; then
@@ -142,3 +145,18 @@ jobs:
           done
           docker logs app
           exit 1
+
+      - name: The image refuses to start with the test profile (test login)
+        run: |
+          if docker run --rm --network host \
+            -e PORT=9091 \
+            -e SPRING_PROFILES_ACTIVE=test \
+            -e SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/calorie_tracker \
+            -e SPRING_DATASOURCE_USERNAME=postgres \
+            -e SPRING_DATASOURCE_PASSWORD=postgres \
+            -e GOOGLE_CLIENT_ID=ci-placeholder \
+            -e GOOGLE_CLIENT_SECRET=ci-placeholder \
+            calorie-tracker > test-profile.log 2>&1; then
+            echo "The image started with the test profile"; exit 1
+          fi
+          grep -q "test login" test-profile.log || { cat test-profile.log; exit 1; }
