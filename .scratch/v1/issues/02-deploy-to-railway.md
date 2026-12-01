@@ -4,15 +4,15 @@
 
 **Blocked by:** 01 (Walking skeleton)
 
-**Status:** ready-for-human
+**Status:** resolved
 
-- [ ] Railway project contains the app service and a Postgres database
-- [ ] Database connection is configured through environment variables, never committed
-- [ ] Flyway migrations run on deploy
-- [ ] JVM max heap is capped (around 256–384 MB) to keep memory cost predictable
-- [ ] A Railway usage limit is set on the account
-- [ ] Pushing to `main` deploys only after CI passes
-- [ ] The public URL shows the status message from Postgres
+- [x] Railway project contains the app service and a Postgres database
+- [x] Database connection is configured through environment variables, never committed
+- [x] Flyway migrations run on deploy
+- [x] JVM max heap is capped (around 256–384 MB) to keep memory cost predictable
+- [x] A Railway usage limit is set on the account
+- [x] Pushing to `main` deploys only after CI passes
+- [x] The public URL shows the status message from Postgres
 
 ## Comments
 
@@ -27,3 +27,5 @@ Decisions not covered by an ADR:
 - **CI `image` job** builds the production image and boots it against Postgres with `PORT` set. This proves the prod profile, port binding and migrations work before Railway deploys.
 - **Migrations** run through Flyway at app startup. The health check only passes after they succeed, so no separate pre-deploy step is needed.
 - **Unverified until the first deploy:** that Railway injects `PORT`, and the `PG*` variable names. If the app can't reach Postgres over the private network on an IPv6-only (older) Railway environment, try adding `-Djava.net.preferIPv6Addresses=true` to `JAVA_TOOL_OPTIONS`.
+
+**2026-11-30: done.** Deployed at https://calorietracker-production-0ed32b2f.up.railway.app. `/api/status` returns the status message from Postgres, so the env-var database config and the Flyway migrations both work on Railway. CI passed both jobs on `501ef3b` ([run](https://github.com/tony770/calorie_tracker/actions/runs/46559426465)). The author confirmed the usage limit and the Wait for CI setting in Railway. `PORT=8080` is set as a service variable to match the domain's target port.

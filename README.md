@@ -107,10 +107,11 @@ How a deploy works:
    SPRING_DATASOURCE_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
    SPRING_DATASOURCE_USERNAME=${{Postgres.PGUSER}}
    SPRING_DATASOURCE_PASSWORD=${{Postgres.PGPASSWORD}}
+   PORT=8080
    ```
 4. **Health check**: app service **Settings → Deploy → Healthcheck Path**: `/api/status`.
 5. **Deploy only after CI**: app service **Settings → Source**: branch `main`, then turn on **Wait for CI**. Accept the GitHub permissions banner if Railway shows one. The toggle only appears because `ci.yml` lists `main` under `on: push: branches`.
-6. **Public URL**: app service **Settings → Networking → Generate Domain**.
+6. **Public URL**: app service **Settings → Networking → Generate Domain**, target port `8080` (matches the `PORT` variable).
 7. **Usage limit**: on the workspace **Usage** page, choose **Set Usage Limits** and set a hard limit (minimum $10). If the limit is reached, Railway takes the services offline.
 
 To check a deploy, open the public URL. It should show "Calorie tracker is up and connected to Postgres".
