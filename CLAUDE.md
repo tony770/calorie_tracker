@@ -12,6 +12,6 @@ Default triage vocabulary (needs-triage, needs-info, ready-for-agent, ready-for-
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
-## Implementation handoff
+## Working a ticket
 
-Finish each ticket with a short list of its key design choices, each mapped to the ADR it follows (or flagged as a new decision).
+Before starting any ticket, read `docs/agents/ticket-workflow.md` and follow it: plan first, then small commits with pauses, then the ADR handoff.
