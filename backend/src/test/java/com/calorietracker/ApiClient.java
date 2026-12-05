@@ -1,5 +1,8 @@
 package com.calorietracker;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.HttpCookie;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +23,8 @@ import org.springframework.web.client.RestClient;
  * <p>Cookies are handled by hand because the session cookie is Secure and tests talk plain HTTP.
  */
 public final class ApiClient {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     private final RestClient http;
     private final Map<String, String> cookies = new LinkedHashMap<>();
@@ -52,6 +57,15 @@ public final class ApiClient {
             throw new IllegalStateException("Test login failed: " + response.getStatusCode());
         }
         return response;
+    }
+
+    /** The response body as JSON, so tests assert on fields rather than on text. */
+    public static JsonNode json(ResponseEntity<String> response) {
+        try {
+            return JSON.readTree(response.getBody());
+        } catch (JsonProcessingException e) {
+            throw new AssertionError("Response is not JSON: " + response.getBody(), e);
+        }
     }
 
     public ResponseEntity<String> get(String path) {

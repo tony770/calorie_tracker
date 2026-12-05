@@ -1,5 +1,6 @@
 package com.calorietracker.auth;
 
+import com.calorietracker.profile.Profiles;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,12 +14,15 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/me")
 class MeController {
 
-    record MeResponse(String name, String email) {}
+    /** {@code onboarded} is false until the user completes onboarding; the app shows onboarding until then. */
+    record MeResponse(String name, String email, boolean onboarded) {}
 
     private final UserRepository users;
+    private final Profiles profiles;
 
-    MeController(UserRepository users) {
+    MeController(UserRepository users, Profiles profiles) {
         this.users = users;
+        this.profiles = profiles;
     }
 
     @GetMapping
@@ -28,6 +32,6 @@ class MeController {
         User user = users.findById(signedIn.userId())
                 // The session outlived its user (e.g. a deleted account): treat as signed out.
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-        return new MeResponse(user.displayName(), user.email());
+        return new MeResponse(user.displayName(), user.email(), profiles.isOnboarded(user.id()));
     }
 }
