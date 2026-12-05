@@ -21,13 +21,15 @@
     }
     @case ('signed-in') {
       @let state = session.state();
-      @if (state.kind === 'signed-in') {
+      @if (state.kind === 'signed-in' && !state.user.onboarded) {
+        <app-onboarding />
+      } @else if (state.kind === 'signed-in') {
         <p data-testid="signed-in-as">Signed in as {{ state.user.name }}</p>
-      }
-      @if (status.hasValue()) {
-        <p data-testid="status-message">{{ status.value().message }}</p>
-      } @else if (status.error()) {
-        <p data-testid="status-error">Can't reach the server.</p>
+        @if (status.hasValue()) {
+          <p data-testid="status-message">{{ status.value().message }}</p>
+        } @else if (status.error()) {
+          <p data-testid="status-error">Can't reach the server.</p>
+        }
       }
       <button type="button" data-testid="sign-out" (click)="signOut()">Sign out</button>
     }

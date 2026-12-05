@@ -5,6 +5,8 @@ import { firstValueFrom, tap } from 'rxjs';
 export interface CurrentUser {
   name: string;
   email: string;
+  /** False until the user completes onboarding; the app shows onboarding until then. */
+  onboarded: boolean;
 }
 
 export type SessionState =
@@ -35,6 +37,14 @@ export class Session {
         if (error.status !== 401) this.current.set({ kind: 'unreachable' });
       },
     });
+  }
+
+  /** Onboarding just succeeded: enter the app without asking the server again. */
+  onboarded(): void {
+    const state = this.current();
+    if (state.kind === 'signed-in') {
+      this.current.set({ kind: 'signed-in', user: { ...state.user, onboarded: true } });
+    }
   }
 
   async signOut(): Promise<void> {

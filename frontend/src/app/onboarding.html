@@ -1,0 +1,110 @@
+<section data-testid="onboarding">
+  <h2>Welcome! A few details to get started</h2>
+
+  <form [formGroup]="form" (ngSubmit)="start()">
+    <fieldset>
+      <legend>Units</legend>
+      <label>
+        <input
+          type="radio"
+          formControlName="displayUnits"
+          value="metric"
+          data-testid="units-metric"
+        />
+        Metric (kg, cm)
+      </label>
+      <label>
+        <input
+          type="radio"
+          formControlName="displayUnits"
+          value="imperial"
+          data-testid="units-imperial"
+        />
+        Imperial (lb, ft/in)
+      </label>
+    </fieldset>
+
+    <label>
+      Current weight ({{ units === 'imperial' ? 'lb' : 'kg' }})
+      <input
+        type="number"
+        inputmode="decimal"
+        step="0.1"
+        formControlName="weight"
+        data-testid="weight"
+      />
+    </label>
+
+    @if (units === 'imperial') {
+      <fieldset>
+        <legend>Height</legend>
+        <label>
+          ft
+          <input
+            type="number"
+            inputmode="numeric"
+            formControlName="heightFeet"
+            data-testid="height-feet"
+          />
+        </label>
+        <label>
+          in
+          <input
+            type="number"
+            inputmode="numeric"
+            formControlName="heightInches"
+            data-testid="height-inches"
+          />
+        </label>
+      </fieldset>
+    } @else {
+      <label>
+        Height (cm)
+        <input
+          type="number"
+          inputmode="decimal"
+          step="0.1"
+          formControlName="heightCm"
+          data-testid="height-cm"
+        />
+      </label>
+    }
+
+    <label>
+      Daily calorie goal (kcal)
+      <input
+        type="number"
+        inputmode="numeric"
+        formControlName="calorieGoal"
+        data-testid="calorie-goal"
+      />
+    </label>
+
+    <label>
+      Daily protein target (g, optional)
+      <input
+        type="number"
+        inputmode="numeric"
+        formControlName="proteinTargetG"
+        data-testid="protein-target"
+      />
+    </label>
+
+    <label>
+      Time zone
+      <select formControlName="timeZone" data-testid="time-zone">
+        @for (zone of timeZones; track zone) {
+          <option [value]="zone">{{ zone }}</option>
+        }
+      </select>
+    </label>
+
+    @if (saveFailed()) {
+      <p data-testid="onboarding-error" role="alert">
+        Couldn't save your details. Please try again.
+      </p>
+    }
+
+    <button type="submit" data-testid="start" [disabled]="form.invalid || saving()">Start</button>
+  </form>
+</section>

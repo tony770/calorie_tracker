@@ -37,7 +37,7 @@ describe('App shell', () => {
 
   /** Answers the session check as signed in; the app then asks for the status message. */
   function signedInAs(name: string) {
-    api.expectOne('/api/me').flush({ name, email: 'alice@example.com' });
+    api.expectOne('/api/me').flush({ name, email: 'alice@example.com', onboarded: true });
     TestBed.tick();
     return api.expectOne('/api/status');
   }

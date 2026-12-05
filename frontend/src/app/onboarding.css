@@ -1,0 +1,23 @@
+/* Layout only; ticket 05 brings the design system. */
+form {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+fieldset label {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-right: 1rem;
+}
+
+input[type='number'],
+select {
+  min-height: 44px;
+  font: inherit;
+}

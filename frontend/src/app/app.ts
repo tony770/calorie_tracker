@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { httpResource } from '@angular/common/http';
+import { Onboarding } from './onboarding';
 import { GOOGLE_SIGN_IN_URL, Session } from './session';
 
 interface Status {
@@ -8,6 +9,7 @@ interface Status {
 
 @Component({
   selector: 'app-root',
+  imports: [Onboarding],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
