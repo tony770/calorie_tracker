@@ -43,4 +43,18 @@ class CalorieGoals {
                 .query(Integer.class)
                 .optional();
     }
+
+    /** The goal in effect on this local date: the latest one set on or before it (ADR-0010). */
+    Optional<Integer> on(long userId, LocalDate date) {
+        return db.sql("""
+                SELECT calorie_goal FROM calorie_goals
+                WHERE user_id = :userId AND effective_from <= :date
+                ORDER BY effective_from DESC
+                LIMIT 1
+                """)
+                .param("userId", userId)
+                .param("date", date)
+                .query(Integer.class)
+                .optional();
+    }
 }
