@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { httpResource } from '@angular/common/http';
-import { Onboarding } from './onboarding';
+import { Onboarding } from './onboarding/onboarding';
 import { GOOGLE_SIGN_IN_URL, Session } from './session';
 
 interface Status {

@@ -3,9 +3,9 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { Device, timeZoneOptions } from './device';
-import { Session } from './session';
-import { DisplayUnits, feetInchesToCm, toStoredKg } from './units';
+import { Device, timeZoneOptions } from '../device';
+import { Session } from '../session';
+import { DisplayUnits, feetInchesToCm, toStoredKg } from '../units';
 
 /** What POST /api/onboarding expects: metric values plus the device's date, instant, and zone. */
 interface OnboardingRequest {

@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { App } from './app';
-import { provideApiHttpClient } from './app.config';
-import { Device } from './device';
+import { App } from '../app';
+import { provideApiHttpClient } from '../app.config';
+import { Device } from '../device';
 
 /**
  * Onboarding through the rendered app, with the API faked at the HTTP boundary and the device's clock
