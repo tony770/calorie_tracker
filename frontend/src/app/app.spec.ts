@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
+import { provideRouter } from '@angular/router';
 import { provideApiHttpClient } from './app.config';
+import { routes } from './app.routes';
 
 /** Frontend unit tests: the app shell through its rendered page, with the API faked at the HTTP boundary. */
 describe('App shell', () => {
@@ -10,7 +12,7 @@ describe('App shell', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideApiHttpClient(), provideHttpClientTesting()],
+      providers: [provideApiHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
     });
     api = TestBed.inject(HttpTestingController);
   });

@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from '../app';
+import { provideRouter } from '@angular/router';
 import { provideApiHttpClient } from '../app.config';
+import { routes } from '../app.routes';
 import { Device } from '../device';
 
 /**
@@ -23,6 +25,7 @@ describe('Onboarding', () => {
       providers: [
         provideApiHttpClient(),
         provideHttpClientTesting(),
+        provideRouter(routes),
         { provide: Device, useValue: device },
       ],
     });
@@ -154,5 +157,18 @@ describe('Onboarding', () => {
     expect(after.page.querySelector<HTMLButtonElement>('[data-testid="start"]')?.disabled).toBe(
       false,
     );
+  });
+
+  it('carries the height over when the user switches units', async () => {
+    const { fixture, page } = await render({ onboarded: false });
+
+    click(page, 'units-metric');
+    await settle(fixture);
+    type(page, 'height-cm', '180.3');
+    click(page, 'units-imperial');
+    await settle(fixture);
+
+    expect(page.querySelector<HTMLInputElement>('[data-testid="height-feet"]')?.value).toBe('5');
+    expect(page.querySelector<HTMLInputElement>('[data-testid="height-inches"]')?.value).toBe('11');
   });
 });

@@ -1,0 +1,107 @@
+<section data-testid="profile">
+  <h2>Profile</h2>
+
+  @if (loaded()) {
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <fieldset>
+        <legend>Units</legend>
+        <label>
+          <input
+            type="radio"
+            formControlName="displayUnits"
+            value="metric"
+            data-testid="units-metric"
+          />
+          Metric (kg, cm)
+        </label>
+        <label>
+          <input
+            type="radio"
+            formControlName="displayUnits"
+            value="imperial"
+            data-testid="units-imperial"
+          />
+          Imperial (lb, ft/in)
+        </label>
+      </fieldset>
+
+      @if (units === 'imperial') {
+        <fieldset>
+          <legend>Height</legend>
+          <label>
+            ft
+            <input
+              type="number"
+              inputmode="numeric"
+              formControlName="heightFeet"
+              data-testid="height-feet"
+            />
+          </label>
+          <label>
+            in
+            <input
+              type="number"
+              inputmode="numeric"
+              formControlName="heightInches"
+              data-testid="height-inches"
+            />
+          </label>
+        </fieldset>
+      } @else {
+        <label>
+          Height (cm)
+          <input
+            type="number"
+            inputmode="decimal"
+            step="0.1"
+            formControlName="heightCm"
+            data-testid="height-cm"
+          />
+        </label>
+      }
+
+      <label>
+        Daily calorie goal (kcal)
+        <input
+          type="number"
+          inputmode="numeric"
+          formControlName="calorieGoal"
+          data-testid="calorie-goal"
+        />
+      </label>
+
+      <label>
+        Daily protein target (g, optional)
+        <input
+          type="number"
+          inputmode="numeric"
+          formControlName="proteinTargetG"
+          data-testid="protein-target"
+        />
+      </label>
+
+      <label>
+        Time zone
+        <select formControlName="timeZone" data-testid="time-zone">
+          @for (zone of timeZones; track zone) {
+            <option [value]="zone">{{ zone }}</option>
+          }
+        </select>
+      </label>
+
+      <button type="submit" data-testid="save" [disabled]="form.invalid || saving()">Save</button>
+      @if (saveFailed()) {
+        <p data-testid="profile-error" role="alert">
+          Couldn't save your changes. Please try again.
+        </p>
+      }
+      @if (saved()) {
+        <p data-testid="profile-saved" role="status">Saved.</p>
+      }
+    </form>
+  } @else if (loadFailed()) {
+    <p data-testid="profile-load-error" role="alert">Couldn't load your profile.</p>
+  } @else {
+    <p>Loading…</p>
+  }
+</section>

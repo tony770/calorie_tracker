@@ -3,9 +3,10 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
+import { heightCmFrom, showHeightIn } from '../height-fields';
 import { Device, timeZoneOptions } from '../device';
 import { Session } from '../session';
-import { DisplayUnits, feetInchesToCm, toStoredKg } from '../units';
+import { DisplayUnits, toStoredKg } from '../units';
 
 /** What POST /api/onboarding expects: metric values plus the device's date, instant, and zone. */
 interface OnboardingRequest {
@@ -50,10 +51,10 @@ export class Onboarding {
   });
 
   constructor() {
-    this.useHeightFieldsFor('metric');
+    showHeightIn('metric', this.form.controls);
     this.form.controls.displayUnits.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe((units) => this.useHeightFieldsFor(units ?? 'metric'));
+      .subscribe((units) => showHeightIn(units ?? 'metric', this.form.controls));
   }
 
   protected get units(): DisplayUnits {
@@ -67,10 +68,7 @@ export class Onboarding {
     const request: OnboardingRequest = {
       displayUnits: units,
       weightKg: toStoredKg(value.weight!, units),
-      heightCm:
-        units === 'imperial'
-          ? feetInchesToCm({ feet: value.heightFeet!, inches: value.heightInches ?? 0 })
-          : value.heightCm!,
+      heightCm: heightCmFrom(units, this.form.controls),
       calorieGoal: value.calorieGoal!,
       proteinTargetG: value.proteinTargetG ?? null,
       timeZone: value.timeZone!,
@@ -88,20 +86,6 @@ export class Onboarding {
       this.saveFailed.set(true);
     } finally {
       this.saving.set(false);
-    }
-  }
-
-  /** Only the height fields for the chosen units are enabled, so only they are validated. */
-  private useHeightFieldsFor(units: DisplayUnits): void {
-    const { heightCm, heightFeet, heightInches } = this.form.controls;
-    if (units === 'imperial') {
-      heightCm.disable({ emitEvent: false });
-      heightFeet.enable({ emitEvent: false });
-      heightInches.enable({ emitEvent: false });
-    } else {
-      heightCm.enable({ emitEvent: false });
-      heightFeet.disable({ emitEvent: false });
-      heightInches.disable({ emitEvent: false });
     }
   }
 }

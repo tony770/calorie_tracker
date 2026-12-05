@@ -10,7 +10,9 @@ import {
   withInterceptors,
   withXsrfConfiguration,
 } from '@angular/common/http';
+import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
+import { routes } from './app.routes';
 import { endSessionOn401 } from './session';
 
 /**
@@ -29,6 +31,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideApiHttpClient(),
+    provideRouter(routes),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
