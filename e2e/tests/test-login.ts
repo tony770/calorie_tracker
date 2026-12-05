@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
 /**
@@ -12,4 +12,17 @@ export async function signIn(page: Page, name = 'Test User', subject = `e2e-${ra
   if (!response.ok()) {
     throw new Error(`Test login failed: ${response.status()} (is the app running with the test profile?)`);
   }
+}
+
+/**
+ * Completes the onboarding screen with metric defaults, as a new user does on first sign-in, and
+ * waits until the app shell shows. For tests that are not about onboarding itself.
+ */
+export async function onboard(page: Page) {
+  await page.goto('/');
+  await page.getByTestId('weight').fill('80');
+  await page.getByTestId('height-cm').fill('180');
+  await page.getByTestId('calorie-goal').fill('2200');
+  await page.getByTestId('start').click();
+  await expect(page.getByTestId('nav-profile')).toBeVisible();
 }
