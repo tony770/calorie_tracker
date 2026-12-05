@@ -37,6 +37,18 @@ class Profile {
         this.proteinTargetG = proteinTargetG;
     }
 
+    /** Replaces every field; a null protein target clears it. */
+    void edit(String displayUnits, BigDecimal heightCm, String timeZone, Integer proteinTargetG) {
+        this.displayUnits = displayUnits;
+        this.heightCm = heightCm;
+        this.timeZone = timeZone;
+        this.proteinTargetG = proteinTargetG;
+    }
+
+    long userId() {
+        return userId;
+    }
+
     String displayUnits() {
         return displayUnits;
     }
