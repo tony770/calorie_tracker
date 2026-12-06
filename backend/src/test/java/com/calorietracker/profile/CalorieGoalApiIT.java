@@ -37,7 +37,7 @@ class CalorieGoalApiIT {
     }
 
     int goalOn(ApiClient user, String localDate) {
-        return json(user.get("/api/calorie-goal?date=" + localDate)).get("calorieGoal").asInt();
+        return json(user.get("/api/calorie-goal?localDate=" + localDate)).get("calorieGoal").asInt();
     }
 
     @Test
@@ -88,7 +88,7 @@ class CalorieGoalApiIT {
         ApiClient alice = onboardedUser();
 
         assertThat(goalOn(alice, "2026-12-04")).isEqualTo(2400);
-        assertThat(alice.get("/api/calorie-goal?date=2026-12-03").getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(alice.get("/api/calorie-goal?localDate=2026-12-03").getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -99,6 +99,6 @@ class CalorieGoalApiIT {
         changeGoal(alice, "2026-12-10", 2100);
 
         assertThat(goalOn(alice, "2026-12-10")).isEqualTo(2100);
-        assertThat(bob.get("/api/calorie-goal?date=2026-12-10").getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(bob.get("/api/calorie-goal?localDate=2026-12-10").getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 }

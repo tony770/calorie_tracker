@@ -26,14 +26,14 @@ class CalorieGoalsController {
 
     @GetMapping
     @Transactional(readOnly = true)
-    @Operation(summary = "Get the calorie goal for a specific date")
-    CalorieGoalResponse getGoalAtDate(@AuthenticationPrincipal SignedInUser user, @RequestParam LocalDate date) {
-        return goalAtDate(user.userId(), date);
+    @Operation(summary = "The calorie goal in effect on a local date; 404 before the user's first goal")
+    CalorieGoalResponse getGoalOn(@AuthenticationPrincipal SignedInUser user, @RequestParam LocalDate localDate) {
+        return goalOn(user.userId(), localDate);
     }
 
-    private CalorieGoalResponse goalAtDate(long userId, LocalDate date) {
-        int calorieGoal = calorieGoals.on(userId, date)
+    private CalorieGoalResponse goalOn(long userId, LocalDate localDate) {
+        int calorieGoal = calorieGoals.on(userId, localDate)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        return new CalorieGoalResponse(date, calorieGoal);
+        return new CalorieGoalResponse(localDate, calorieGoal);
     }
 }
