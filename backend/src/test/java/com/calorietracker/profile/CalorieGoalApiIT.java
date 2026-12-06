@@ -72,6 +72,18 @@ class CalorieGoalApiIT {
     }
 
     @Test
+    void aGoalSetOnAnEarlierTodayThanTheLatestChangeStillApplies() {
+        ApiClient alice = onboardedUser();
+        changeGoal(alice, "2026-12-10", 2100);
+
+        // After moving to a zone further west, the client's today can be a day behind the last change.
+        changeGoal(alice, "2026-12-09", 2100);
+
+        assertThat(goalOn(alice, "2026-12-08")).isEqualTo(2400);
+        assertThat(goalOn(alice, "2026-12-09")).isEqualTo(2100);
+    }
+
+    @Test
     void thereIsNoGoalBeforeTheUserOnboarded() {
         ApiClient alice = onboardedUser();
 

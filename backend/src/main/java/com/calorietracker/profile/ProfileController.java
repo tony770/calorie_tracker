@@ -4,6 +4,7 @@ import com.calorietracker.auth.SignedInUser;
 import io.swagger.v3.oas.annotations.Operation;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,8 +67,8 @@ class ProfileController {
         form.validate();
         Profile profile = ownProfile(user);
         profile.edit(form.displayUnits(), form.heightCm(), form.timeZone(), form.proteinTargetG());
-        // A new history row only when the goal changes, effective from the client's today (ADR-0010).
-        if (!calorieGoals.latest(user.userId()).orElseThrow().equals(form.calorieGoal())) {
+        // A new history row, effective from the client's today, only when it changes that day's goal (ADR-0010).
+        if (!calorieGoals.on(user.userId(), form.localDate()).equals(Optional.of(form.calorieGoal()))) {
             calorieGoals.set(user.userId(), form.localDate(), form.calorieGoal());
         }
         return view(profile);
