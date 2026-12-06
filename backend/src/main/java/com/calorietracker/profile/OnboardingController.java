@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,8 +66,13 @@ class OnboardingController {
         if (profiles.existsById(user.userId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Already onboarded");
         }
-        profiles.save(new Profile(
-                user.userId(), form.displayUnits(), form.heightCm(), form.timeZone(), form.proteinTargetG()));
+        try {
+            // Flushed now, so a submit racing this one fails on the profiles primary key before writing anything else.
+            profiles.saveAndFlush(new Profile(
+                    user.userId(), form.displayUnits(), form.heightCm(), form.timeZone(), form.proteinTargetG()));
+        } catch (DataIntegrityViolationException alreadyOnboarded) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Already onboarded");
+        }
         calorieGoals.set(user.userId(), form.localDate(), form.calorieGoal());
         weighIns.record(user.userId(), form.localDate(), form.loggedAt(), form.weightKg());
     }

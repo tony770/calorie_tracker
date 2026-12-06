@@ -6,8 +6,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.calorietracker.ApiClient;
 import com.calorietracker.TestcontainersConfiguration;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -15,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.test.context.ActiveProfiles;
 
 /** Seam 1: a first-time user completes onboarding and lands in the app (user stories 4–7, 10). */
@@ -94,6 +101,38 @@ class OnboardingApiIT {
 
         assertThat(alice.post("/api/onboarding", again).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(json(alice.get("/api/profile")).get("displayUnits").asText()).isEqualTo("imperial");
+        assertThat(json(alice.get("/api/weigh-ins"))).hasSize(1);
+    }
+
+    @Test
+    void submittingOnboardingTwiceAtOnceOnboardsOnceAndConflictsTheRest() throws Exception {
+        ApiClient alice = ApiClient.signedIn(port, "Alice");
+        // A double tap, or two tabs: the same session submits several times at the same moment.
+        List<ApiClient> tabs = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            ApiClient tab = ApiClient.anonymous(port);
+            alice.copySessionTo(tab);
+            tab.get("/api/status");
+            tabs.add(tab);
+        }
+        CyclicBarrier together = new CyclicBarrier(tabs.size());
+        List<HttpStatusCode> statuses;
+        try (ExecutorService pool = Executors.newFixedThreadPool(tabs.size())) {
+            List<Future<HttpStatusCode>> submits = new ArrayList<>();
+            for (ApiClient tab : tabs) {
+                submits.add(pool.submit(() -> {
+                    together.await();
+                    return tab.post("/api/onboarding", onboarding()).getStatusCode();
+                }));
+            }
+            statuses = new ArrayList<>();
+            for (Future<HttpStatusCode> submit : submits) {
+                statuses.add(submit.get());
+            }
+        }
+
+        assertThat(statuses).containsOnlyOnce(HttpStatus.CREATED);
+        assertThat(statuses).filteredOn(status -> status != HttpStatus.CREATED).containsOnly(HttpStatus.CONFLICT);
         assertThat(json(alice.get("/api/weigh-ins"))).hasSize(1);
     }
 
