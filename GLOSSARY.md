@@ -9,7 +9,8 @@ Domain terms for the calorie tracker. Use these words in code, issues, and tests
 
 ## Profile and goals
 
-- **Profile**: a user's units preference, height, time zone, and current calorie goal.
+- **Profile**: a user's display units, height, time zone, and optional protein target. The calorie goal is kept separately, as a history.
+- **Onboarding**: the one screen a new user fills in before using the app (units, weight, height, calorie goal, optional protein target, time zone). It creates the profile, the first calorie goal (effective from today) and the first weigh-in. A user is **onboarded** once their profile exists.
 - **Calorie goal**: target kcal for a local date. Stored as a history (`calorie_goal`, `effective_from`); each day uses the goal effective on that date.
 - **Protein target**: optional daily protein goal in grams.
 - **Display units**: `metric` or `imperial`. Storage is always metric (see ADR-0009).
