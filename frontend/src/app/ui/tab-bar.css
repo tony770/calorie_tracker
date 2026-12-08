@@ -1,0 +1,44 @@
+:host {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  /* Clear the home indicator on phones with no home button. */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 3.5rem;
+  padding-block: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.tab.active {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
