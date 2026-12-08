@@ -20,7 +20,7 @@ nav {
   display: grid;
   justify-items: center;
   gap: 2px;
-  min-height: 3.5rem;
+  min-height: var(--tab-bar-height);
   padding-block: var(--space-2);
   color: var(--color-text-muted);
   font-size: 0.75rem;

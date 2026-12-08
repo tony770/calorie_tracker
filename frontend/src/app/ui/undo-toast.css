@@ -1,0 +1,50 @@
+:host {
+  position: fixed;
+  inset-inline: var(--space-3);
+  bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-3));
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  /* Only the toast itself takes taps, never the empty strip around it. */
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, 28rem);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-raised);
+  pointer-events: auto;
+}
+
+.message {
+  flex: 1;
+}
+
+/* Light on the dark toast. */
+.undo {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.undo:hover {
+  background: var(--color-on-primary-wash);
+}
+
+.undo:focus-visible {
+  outline-color: var(--color-on-primary);
+}
