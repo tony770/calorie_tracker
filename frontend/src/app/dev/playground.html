@@ -27,10 +27,9 @@
   <section>
     <h2>Ring, number, delta label, pulse</h2>
     <div class="card ring-card" appPulse #pulse="pulse">
-      <div class="ring-wrap">
-        <app-progress-ring [goal]="goal" [remaining]="remaining()" />
+      <app-progress-ring [goal]="goal" [remaining]="remaining()">
         <app-delta-labels />
-      </div>
+      </app-progress-ring>
       <p class="muted numeric" data-testid="real-remaining">
         Real remaining (never delayed): {{ remaining() }} · eaten {{ eaten() }} · burned ≈{{
           burned()

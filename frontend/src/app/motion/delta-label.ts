@@ -19,7 +19,7 @@ export function formatDelta(kcal: number): string {
   return (rounded < 0 ? '−' : '+') + format.format(Math.abs(rounded));
 }
 
-/** Rises and fades its element once, then says it is done. */
+/** Rises from below the number into it and fades, once, then says it is done. */
 @Directive({ selector: '[appRise]' })
 class Rise {
   readonly done = output<void>();
@@ -30,11 +30,13 @@ class Rise {
       element
         .animate(
           [
-            { opacity: 0, transform: 'translateY(1.25em) scale(0.9)' },
-            { opacity: 1, transform: 'translateY(0.6em) scale(1)', offset: 0.25 },
-            { opacity: 0, transform: 'translateY(-0.4em) scale(1)' },
+            // Settles in below the caption, then fades as it rises through it into the number.
+            // Each segment has its own easing, so the whole timeline runs at a steady rate.
+            { opacity: 0, transform: 'translateY(3.6em) scale(0.9)', easing: EASE_OUT },
+            { opacity: 1, transform: 'translateY(3em) scale(1)', offset: 0.35, easing: 'ease-in' },
+            { opacity: 0, transform: 'translateY(0.2em) scale(1.1)' },
           ],
-          { duration: DELTA_MS, easing: EASE_OUT },
+          { duration: DELTA_MS },
         )
         .finished.then(
           () => this.done.emit(),
@@ -52,8 +54,8 @@ interface Label {
 
 /**
  * Floating "−430" / "+250" labels that rise into a number (user story 30). Place it inside a
- * `position: relative` element that wraps the number, and call `show()` when a log lands. Labels
- * never take taps; several can float at once. With reduced motion no label appears (ADR-0013).
+ * `position: relative` element that wraps the number (`ProgressRing` has a slot for it), and call
+ * `show()` when a log lands. Labels never take taps; several can float at once. With reduced motion no label appears (ADR-0013).
  */
 @Component({
   selector: 'app-delta-labels',

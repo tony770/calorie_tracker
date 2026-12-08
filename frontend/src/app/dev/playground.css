@@ -42,12 +42,6 @@ h2 {
   background: var(--color-surface);
 }
 
-.ring-wrap {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;

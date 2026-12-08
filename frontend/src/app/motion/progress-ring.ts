@@ -8,6 +8,9 @@ const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
  * The day's progress ring with remaining in the middle (user stories 21, 24, 29). It fills as food
  * is eaten and pulls back as calories are burned; over goal it draws a soft second lap and shows
  * "N over", never red (ADR-0012). The ring and number glide together from one tweened value.
+ *
+ * Content placed inside it sits over the number, which is where delta labels go:
+ * `<app-progress-ring [goal]="g" [remaining]="r"><app-delta-labels /></app-progress-ring>`
  */
 @Component({
   selector: 'app-progress-ring',
@@ -39,6 +42,7 @@ const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
     <div class="center" aria-hidden="true">
       <span class="amount numeric" [class.over]="isOver()">{{ amount() }}</span>
       <span class="caption" [class.over]="isOver()">{{ isOver() ? 'over' : 'remaining' }}</span>
+      <ng-content />
     </div>
     <span class="visually-hidden">{{ label() }}</span>
   `,
