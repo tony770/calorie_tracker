@@ -87,6 +87,8 @@ Automated tests sign in without Google through a **test login** (`POST /api/test
 
 For frontend work with live reload, run the backend as above and `npm start` in `frontend/`. The dev server proxies `/api` to port 8080.
 
+The design system is described in [`DESIGN.md`](DESIGN.md). To see every building block (ring, animated number, delta label, pulse, buttons, steppers, keypad, undo toast), open `http://localhost:4200/playground` while `npm start` runs. It needs no backend or sign-in, has a switch to force reduced motion, and is left out of production builds.
+
 ### Run the tests
 
 The spec defines four test layers ("seams"). CI runs all four on every push (`.github/workflows/ci.yml`).
