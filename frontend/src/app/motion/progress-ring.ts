@@ -1,8 +1,7 @@
 import { Component, computed, input } from '@angular/core';
+import { formatKcal } from './kcal-format';
 import { ringLaps } from './ring-laps';
 import { tweened } from './tweened';
-
-const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 /**
  * The day's progress ring with remaining in the middle (user stories 21, 24, 29). It fills as food
@@ -54,13 +53,13 @@ export class ProgressRing {
   private readonly onScreen = tweened(this.remaining);
   protected readonly laps = computed(() => ringLaps(this.goal(), this.onScreen()));
   protected readonly isOver = computed(() => Math.round(this.onScreen()) < 0);
-  protected readonly amount = computed(() => format.format(Math.abs(Math.round(this.onScreen()))));
+  protected readonly amount = computed(() => formatKcal(Math.abs(this.onScreen())));
 
   /** The real values, not the animated ones. */
   protected readonly label = computed(() => {
     const { over } = ringLaps(this.goal(), this.remaining());
     return over > 0
-      ? `${format.format(over)} over`
-      : `${format.format(this.remaining())} of ${format.format(this.goal())} remaining`;
+      ? `${formatKcal(over)} over`
+      : `${formatKcal(this.remaining())} of ${formatKcal(this.goal())} remaining`;
   });
 }

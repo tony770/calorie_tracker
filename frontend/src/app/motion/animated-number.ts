@@ -1,7 +1,6 @@
 import { Component, computed, input } from '@angular/core';
+import { formatKcal } from './kcal-format';
 import { tweened } from './tweened';
-
-const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 /**
  * A number that counts to its new value (ADR-0013). `value` is the real state and is never
@@ -16,6 +15,6 @@ export class AnimatedNumber {
   readonly value = input.required<number>();
 
   private readonly onScreen = tweened(this.value);
-  protected readonly shown = computed(() => format.format(Math.round(this.onScreen())));
-  protected readonly label = computed(() => format.format(this.value()));
+  protected readonly shown = computed(() => formatKcal(this.onScreen()));
+  protected readonly label = computed(() => formatKcal(this.value()));
 }

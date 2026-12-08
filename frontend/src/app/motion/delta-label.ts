@@ -7,16 +7,15 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { formatKcal } from './kcal-format';
 import { LogKind } from './log-kind';
 import { Motion } from './motion';
 import { DELTA_MS, EASE_OUT } from './timing';
 
-const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
-
 /** "−430" for food eaten, "+250" for burned (activity). Uses a true minus sign (U+2212). */
 export function formatDelta(kcal: number): string {
   const rounded = Math.round(kcal);
-  return (rounded < 0 ? '−' : '+') + format.format(Math.abs(rounded));
+  return (rounded < 0 ? '−' : '+') + formatKcal(Math.abs(rounded));
 }
 
 /** Rises from below the number into it and fades, once, then says it is done. */

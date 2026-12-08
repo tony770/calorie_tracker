@@ -3,6 +3,12 @@ import { LogKind } from './log-kind';
 import { Motion } from './motion';
 import { EASE_OUT, PULSE_MS } from './timing';
 
+/** The pulse tint token for each kind of log (styles.css, ADR-0012). */
+const TINT: Record<LogKind, string> = {
+  food: '--color-food-tint',
+  activity: '--color-activity-tint',
+};
+
 /**
  * A color pulse: the element's background flashes warm for food or green for activity, then fades
  * (user story 31). With reduced motion it is a plain color change, held briefly with no fade
@@ -17,7 +23,7 @@ export class Pulse {
   private playing?: Animation;
 
   pulse(kind: LogKind): void {
-    const tint = getComputedStyle(this.element).getPropertyValue(`--color-${kind}-tint`).trim();
+    const tint = getComputedStyle(this.element).getPropertyValue(TINT[kind]).trim();
     const reduced = this.motion.reduced();
     this.playing?.cancel();
     this.playing = this.element.animate(

@@ -24,4 +24,9 @@ describe('ringLaps', () => {
   it('stops the second lap at full on a day more than double the goal', () => {
     expect(ringLaps(2000, -2600)).toEqual({ firstLap: 1, secondLap: 1, over: 2600 });
   });
+
+  it('draws an empty ring, not broken shapes, when there is no goal', () => {
+    // Onboarding requires a goal, but a 0 must never reach the SVG as NaN.
+    expect(ringLaps(0, -300)).toEqual({ firstLap: 0, secondLap: 0, over: 300 });
+  });
 });

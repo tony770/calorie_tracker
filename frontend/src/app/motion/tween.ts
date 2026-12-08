@@ -9,10 +9,7 @@ export class Tween {
   private to: number;
   private startedAt = 0;
 
-  constructor(
-    initial: number,
-    private readonly durationMs = NUMBER_MS,
-  ) {
+  constructor(initial: number) {
     this.from = initial;
     this.to = initial;
   }
@@ -36,7 +33,7 @@ export class Tween {
   }
 
   valueAt(now: number): number {
-    const progress = Math.min(1, Math.max(0, (now - this.startedAt) / this.durationMs));
+    const progress = Math.min(1, Math.max(0, (now - this.startedAt) / NUMBER_MS));
     if (progress === 1) return this.to;
     return this.from + (this.to - this.from) * easeOutCubic(progress);
   }
