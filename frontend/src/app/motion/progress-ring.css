@@ -1,0 +1,61 @@
+:host {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: min(72vw, 18rem);
+  aspect-ratio: 1;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Laps start at twelve o'clock and run clockwise. */
+  rotate: -90deg;
+}
+
+circle {
+  fill: none;
+  stroke-width: 11;
+}
+
+.track {
+  stroke: var(--color-ring-track);
+}
+
+.lap {
+  stroke-linecap: round;
+}
+
+.first {
+  stroke: var(--color-food);
+}
+
+/* Soft, not alarming: a lighter lap drawn over the full first one. */
+.second {
+  stroke: var(--color-over);
+  stroke-width: 7;
+}
+
+.center {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.amount {
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.amount.over,
+.caption.over {
+  color: var(--color-over-text);
+}
