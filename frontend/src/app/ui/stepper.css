@@ -1,0 +1,16 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+button {
+  font-size: var(--text-xl);
+}
+
+.value {
+  min-width: 4ch;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  text-align: center;
+}
