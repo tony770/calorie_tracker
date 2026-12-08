@@ -169,7 +169,7 @@ Warm, low-saturation neutrals with three meaning colors, each in a graphic, a te
 - **Headline** (700, 1.75rem, 1.2): screen titles; the keypad display.
 - **Title** (700, 1.375rem, 1.2): section headings, stepper values, keypad keys, delta labels.
 - **Body** (400, 1rem, 1.45): everything else.
-- **Label** (400, 0.875rem): captions such as "remaining" and "over", and muted notes. Tab labels are 0.75rem.
+- **Label** (400, 0.875rem): captions such as "remaining" and "over", and muted notes. Tab labels under icons use the one smaller step, 0.75rem.
 
 ### Named Rules
 **The Steady Digits Rule.** Every number that changes uses tabular figures (the `numeric` class) so digits don't jiggle while counting.
@@ -178,7 +178,7 @@ Warm, low-saturation neutrals with three meaning colors, each in a graphic, a te
 
 ## Layout
 
-Single column, mobile first, centered with a maximum width of about 40rem on larger screens. Spacing is on a 4 px grid (4, 8, 12, 16, 24, 32, 48). The bottom tab bar is fixed and 56 px tall plus the device's safe-area inset; screens pad their bottom so nothing hides behind it, and the toast floats 12 px above it. Primary actions stack full-width; secondary actions wrap in a row with 8 px gaps.
+Single column, mobile first, centered with a maximum width of 40rem on larger screens (`--content-max`). Spacing is on a 4 px grid (4, 8, 12, 16, 24, 32, 48). The bottom tab bar is fixed and 56 px tall plus the device's safe-area inset; screens pad their bottom so nothing hides behind it, and the toast floats 12 px above it. Primary actions stack full-width; secondary actions wrap in a row with 8 px gaps.
 
 ## Elevation & Depth
 
@@ -230,7 +230,7 @@ Timing lives in TypeScript (`frontend/src/app/motion/timing.ts`), and every one 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use the tokens in `styles.css` by name; never a raw color or size in component CSS.
+- **Do** use the tokens in `styles.css` by name; never a raw color, font size, spacing step or radius in component CSS. A size used by one component only may stay literal; once a second component needs it, make it a token (ADR-0011).
 - **Do** let the real value update at once and animate only what is drawn.
 - **Do** pair every color meaning with a sign or word: "−430", "+250", "N over".
 - **Do** keep every tap target at least 44px, and the main logging actions 56px.

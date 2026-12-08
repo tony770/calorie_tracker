@@ -1,6 +1,6 @@
 # ADR-0012: Warm/green/violet palette, never red; system font type scale
 
-Status: accepted (2026-12-07)
+Status: accepted (2026-12-07); amended 2026-12-08 to add the 0.75 rem tab-label size
 
 ## Context
 Users should feel each log, and going over goal must never feel like failure (user stories 24, 31, 108). Text must meet WCAG 2.2 AA (`PRODUCT.md`). The app is opened many times a day on phones, so it should start fast.
@@ -13,7 +13,7 @@ Users should feel each log, and going over goal must never feel like failure (us
 - **No red anywhere for amounts.** Over goal uses violet. Red is reserved for real errors (a failed save), and even then is not used for calorie numbers.
 - **Neutrals are warm**: background `#faf7f2`, surface `#ffffff`, text `#1f1b16`, muted text `#6b6259`, ring track `#efe9df`.
 - **Contrast**: every text color is at least 4.5:1 on the background and surface; every graphic shade is at least 3:1 against the ring track (WCAG 1.4.3 and 1.4.11).
-- **Type**: the system font stack (`system-ui`), no web font. Numbers use tabular figures so they don't jiggle while counting. Scale: 0.875, 1, 1.125, 1.375, 1.75 and 3.5 rem (the display size is for the remaining-calories number).
+- **Type**: the system font stack (`system-ui`), no web font. Numbers use tabular figures so they don't jiggle while counting. Scale: 0.75, 0.875, 1, 1.125, 1.375, 1.75 and 3.5 rem (0.75 is only for tab labels under icons; the display size is for the remaining-calories number).
 - **Spacing** on a 4 px grid; tap targets at least 44 px.
 
 ## Alternatives considered

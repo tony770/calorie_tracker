@@ -1,7 +1,7 @@
 main {
   display: grid;
   gap: var(--space-6);
-  max-width: 40rem;
+  max-width: var(--content-max);
   margin-inline: auto;
   padding: var(--space-5) var(--space-4);
   /* Room for the fixed tab bar. */

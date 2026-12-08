@@ -59,7 +59,7 @@
 
 /* The big one-tap actions on home (user story 25). */
 :host(.large) {
-  min-height: 3.5rem;
+  min-height: var(--tap-large);
   padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-md);
   font-size: var(--text-lg);
