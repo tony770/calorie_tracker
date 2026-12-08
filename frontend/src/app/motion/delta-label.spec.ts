@@ -6,7 +6,7 @@ describe('formatDelta', () => {
     expect(formatDelta(-430)).toBe('−430');
   });
 
-  it('shows calories burned with a plus sign', () => {
+  it('shows burned with a plus sign', () => {
     expect(formatDelta(250)).toBe('+250');
   });
 

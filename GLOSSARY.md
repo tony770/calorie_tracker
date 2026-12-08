@@ -44,13 +44,15 @@ Domain terms for the calorie tracker. Use these words in code, issues, and tests
 
 ## Cardio and burn
 
-- **Cardio session**: activity + intensity + duration (required) + distance (optional, for pace).
-- **Intensity**: `light`, `moderate`, `hard`; selects a MET value per activity from the Compendium of Physical Activities.
+- **Cardio session**: cardio activity + intensity + duration (required) + distance (optional, for pace).
+- **Cardio activity**: the kind of cardio, such as running or cycling, each with MET values per intensity. _Avoid: bare "activity" for this; that word means the kind of log (see Activity)._
+- **Intensity**: `light`, `moderate`, `hard`; selects a MET value per cardio activity from the Compendium of Physical Activities.
 - **MET**: metabolic equivalent of a task.
 - **Net burn**: `(MET − 1) × body weight kg × hours`. Subtracting 1 removes resting energy already in the calorie goal (ADR-0005). _Avoid: "calories burned" meaning gross MET._
 - **Lifting burn**: net burn for a workout using resistance-training MET ≈ 3.5.
 - **Workout duration**: first set to last set plus a buffer, editable before saving. Auto-closed after ~3 h of no activity.
-- **Burn weight**: the latest weigh-in on or before the activity's local date.
+- **Burn weight**: the latest weigh-in on or before the workout's or cardio session's local date.
+- **Activity**: a workout or cardio session, as a kind of log: it adds to burned. Food logs and activity are told apart by color and sign (warm "−430" for food, green "+250" for activity).
 
 ## Weight
 

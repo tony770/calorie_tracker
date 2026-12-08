@@ -138,7 +138,7 @@ Warm, low-saturation neutrals with three meaning colors, each in a graphic, a te
 - **Ember** (`ember`): food. The ring's first lap, because the ring fills as food is eaten. **Ember Text** (`ember-text`) for "−430" labels; **Ember Tint** (`ember-tint`) for the food pulse.
 
 ### Tertiary
-- **Sprout** (`sprout`): activity and calories burned. **Sprout Text** (`sprout-text`) for "+250" labels; **Sprout Tint** (`sprout-tint`) for the activity pulse.
+- **Sprout** (`sprout`): activity and burned. **Sprout Text** (`sprout-text`) for "+250" labels; **Sprout Tint** (`sprout-tint`) for the activity pulse.
 - **Dusk Violet** (`dusk-violet`): over goal. The ring's second lap. **Dusk Violet Text** (`dusk-violet-text`) for "N over"; also the keyboard focus ring.
 
 ### Neutral

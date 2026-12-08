@@ -13,7 +13,7 @@ import { DELTA_MS, EASE_OUT } from './timing';
 
 const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
-/** "−430" for food eaten, "+250" for calories burned. Uses a true minus sign (U+2212). */
+/** "−430" for food eaten, "+250" for burned (activity). Uses a true minus sign (U+2212). */
 export function formatDelta(kcal: number): string {
   const rounded = Math.round(kcal);
   return (rounded < 0 ? '−' : '+') + format.format(Math.abs(rounded));

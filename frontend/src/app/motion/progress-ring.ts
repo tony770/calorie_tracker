@@ -6,7 +6,7 @@ const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 /**
  * The day's progress ring with remaining in the middle (user stories 21, 24, 29). It fills as food
- * is eaten and pulls back as calories are burned; over goal it draws a soft second lap and shows
+ * is eaten and pulls back as activity adds to burned; over goal it draws a soft second lap and shows
  * "N over", never red (ADR-0012). The ring and number glide together from one tweened value.
  *
  * Content placed inside it sits over the number, which is where delta labels go:
