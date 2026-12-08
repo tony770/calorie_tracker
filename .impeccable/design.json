@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T06:41:27+00:00",
+  "title": "Design System: Calorie Tracker",
+  "extensions": {
+    "colorMeta": {
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#faf7f2",
+        "tonalRamp": [
+          "#4b4a49",
+          "#7d7c79",
+          "#afada9",
+          "#dcd9d5",
+          "#fbf9f5",
+          "#fcfbf8",
+          "#fefdfc",
+          "#fffefe"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4c4c4c",
+          "#808080",
+          "#b2b2b2",
+          "#e0e0e0",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "sunken-paper": {
+        "role": "neutral",
+        "displayName": "Sunken Paper",
+        "canonical": "#f3eee6",
+        "tonalRamp": [
+          "#494745",
+          "#7a7773",
+          "#aaa7a1",
+          "#d6d1ca",
+          "#f6f2ec",
+          "#f9f6f2",
+          "#fcfbf9",
+          "#fefefd"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e3ddd3",
+        "tonalRamp": [
+          "#44423f",
+          "#726e6a",
+          "#9f9b94",
+          "#c8c2ba",
+          "#eae6de",
+          "#f1eee9",
+          "#f8f6f4",
+          "#fdfcfb"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#1f1b16",
+        "tonalRamp": [
+          "#090807",
+          "#100e0b",
+          "#16130f",
+          "#1b1813",
+          "#575450",
+          "#8f8d8a",
+          "#c7c6c5",
+          "#ededec"
+        ]
+      },
+      "ink-pressed": {
+        "role": "primary",
+        "displayName": "Pressed Ink",
+        "canonical": "#3d362e",
+        "tonalRamp": [
+          "#12100e",
+          "#1e1b17",
+          "#2b2620",
+          "#363028",
+          "#6e6862",
+          "#9e9a96",
+          "#cecdcb",
+          "#efefee"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#6b6259",
+        "tonalRamp": [
+          "#201d1b",
+          "#36312c",
+          "#4b453e",
+          "#5e564e",
+          "#908982",
+          "#b5b0ac",
+          "#dad8d6",
+          "#f3f2f2"
+        ]
+      },
+      "ring-track": {
+        "role": "neutral",
+        "displayName": "Ring Track",
+        "canonical": "#efe9df",
+        "tonalRamp": [
+          "#484643",
+          "#787470",
+          "#a7a39c",
+          "#d2cdc4",
+          "#f3eee7",
+          "#f7f4ef",
+          "#fbfaf7",
+          "#fefdfc"
+        ]
+      },
+      "ember": {
+        "role": "secondary",
+        "displayName": "Ember",
+        "canonical": "#c85a22",
+        "tonalRamp": [
+          "#3c1b0a",
+          "#642d11",
+          "#8c3f18",
+          "#b04f1e",
+          "#d68359",
+          "#e4ac90",
+          "#f1d6c8",
+          "#fbf2ed"
+        ]
+      },
+      "ember-text": {
+        "role": "secondary",
+        "displayName": "Ember Text",
+        "canonical": "#b4531a",
+        "tonalRamp": [
+          "#361908",
+          "#5a2a0d",
+          "#7e3a12",
+          "#9e4917",
+          "#c77e53",
+          "#daa98c",
+          "#ecd4c6",
+          "#f9f1ed"
+        ]
+      },
+      "ember-tint": {
+        "role": "secondary",
+        "displayName": "Ember Tint",
+        "canonical": "#ffe3cf",
+        "tonalRamp": [
+          "#4c443e",
+          "#807268",
+          "#b29f91",
+          "#e0c8b6",
+          "#ffeadb",
+          "#fff1e7",
+          "#fff8f3",
+          "#fffdfb"
+        ]
+      },
+      "sprout": {
+        "role": "tertiary",
+        "displayName": "Sprout",
+        "canonical": "#25894d",
+        "tonalRamp": [
+          "#0b2917",
+          "#124426",
+          "#1a6036",
+          "#217944",
+          "#5ca67a",
+          "#92c4a6",
+          "#c8e2d2",
+          "#eef6f1"
+        ]
+      },
+      "sprout-text": {
+        "role": "tertiary",
+        "displayName": "Sprout Text",
+        "canonical": "#1f7a44",
+        "tonalRamp": [
+          "#092514",
+          "#103d22",
+          "#165530",
+          "#1b6b3c",
+          "#579b73",
+          "#8fbca2",
+          "#c7ded0",
+          "#edf4f0"
+        ]
+      },
+      "sprout-tint": {
+        "role": "tertiary",
+        "displayName": "Sprout Tint",
+        "canonical": "#d3f0dd",
+        "tonalRamp": [
+          "#3f4842",
+          "#6a786e",
+          "#94a89b",
+          "#bad3c2",
+          "#def4e6",
+          "#e9f8ee",
+          "#f4fbf6",
+          "#fbfefc"
+        ]
+      },
+      "dusk-violet": {
+        "role": "tertiary",
+        "displayName": "Dusk Violet",
+        "canonical": "#7f6fd0",
+        "tonalRamp": [
+          "#26213e",
+          "#403868",
+          "#594e92",
+          "#7062b7",
+          "#9f93dc",
+          "#bfb7e8",
+          "#dfdbf3",
+          "#f5f3fb"
+        ]
+      },
+      "dusk-violet-text": {
+        "role": "tertiary",
+        "displayName": "Dusk Violet Text",
+        "canonical": "#5b4bb0",
+        "tonalRamp": [
+          "#1b1635",
+          "#2e2658",
+          "#40347b",
+          "#50429b",
+          "#8478c4",
+          "#ada5d8",
+          "#d6d2eb",
+          "#f2f1f9"
+        ]
+      },
+      "dusk-violet-tint": {
+        "role": "tertiary",
+        "displayName": "Dusk Violet Tint",
+        "canonical": "#e9e5f8",
+        "tonalRamp": [
+          "#46454a",
+          "#74727c",
+          "#a3a0ae",
+          "#cdcada",
+          "#eeecfa",
+          "#f4f2fc",
+          "#faf8fd",
+          "#fdfdfe"
+        ]
+      },
+      "error-brick": {
+        "role": "error",
+        "displayName": "Error Brick",
+        "canonical": "#a8321f",
+        "tonalRamp": [
+          "#320f09",
+          "#541910",
+          "#762316",
+          "#942c1b",
+          "#be6557",
+          "#d4988f",
+          "#e9ccc7",
+          "#f8efed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Remaining calories in the ring and other hero numbers."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen titles; the keypad display."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings, stepper values, keypad keys, delta labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything else."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions and muted notes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "raised",
+        "value": "0 4px 16px rgb(31 27 22 / 0.12)",
+        "purpose": "The undo toast; nothing in the page flow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.33, 1, 0.68, 1)",
+        "purpose": "Ease-out cubic, for every animation."
+      },
+      {
+        "name": "number",
+        "value": "500ms",
+        "purpose": "Animated number and progress ring; retargets from the value on screen."
+      },
+      {
+        "name": "delta",
+        "value": "600ms",
+        "purpose": "Floating delta label rising into the number."
+      },
+      {
+        "name": "pulse",
+        "value": "450ms",
+        "purpose": "Color pulse; with reduced motion, how long a static tint is held."
+      },
+      {
+        "name": "toast",
+        "value": "200ms",
+        "purpose": "Toast sliding up."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one most likely action in an area.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">+ Food</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}.ds-btn:active{transform:scale(.95)}.ds-btn:focus-visible{outline:3px solid var(--color-over,#7f6fd0);outline-offset:2px}.ds-btn-primary{background:var(--color-primary,#1f1b16);color:var(--color-on-primary,#fff)}.ds-btn-primary:active{background:var(--color-primary-pressed,#3d362e)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Burn 250</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}.ds-btn:active{transform:scale(.95)}.ds-btn:focus-visible{outline:3px solid var(--color-over,#7f6fd0);outline-offset:2px}.ds-btn-secondary{background:var(--color-surface,#fff);border-color:var(--color-border,#e3ddd3);color:var(--color-text,#1f1b16)}.ds-btn-secondary:active{background:var(--color-surface-sunken,#f3eee6)}"
+    },
+    {
+      "name": "Stepper",
+      "kind": "input",
+      "refersTo": "button-secondary",
+      "description": "+/− for reps and weight in the user's units; never the phone keyboard.",
+      "html": "<div class=\"ds-stepper\"><button class=\"ds-btn ds-btn-secondary\" aria-label=\"Decrease reps\">−</button><output class=\"ds-stepper-value\">8</output><button class=\"ds-btn ds-btn-secondary\" aria-label=\"Increase reps\">+</button></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid transparent;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}.ds-btn:active{transform:scale(.95)}.ds-btn:focus-visible{outline:3px solid var(--color-over,#7f6fd0);outline-offset:2px}.ds-btn-secondary{background:#fff;border-color:#e3ddd3;color:#1f1b16;font-size:1.375rem}.ds-stepper{display:inline-flex;align-items:center;gap:8px}.ds-stepper-value{min-width:4ch;text-align:center;font-size:1.375rem;font-weight:700;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Keypad Key",
+      "kind": "input",
+      "refersTo": "keypad-key",
+      "description": "One key of the on-screen number pad.",
+      "html": "<button class=\"ds-key\">7</button>",
+      "css": ".ds-key{min-width:88px;min-height:52px;border:1px solid #e3ddd3;border-radius:8px;background:#fff;color:#1f1b16;font:inherit;font-size:1.375rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}.ds-key:active{background:#f3eee6;transform:scale(.95)}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Five bottom tabs; the active one in Ink.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab ds-tab-active\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 11 12 4l8 7v9h-5v-6H9v6H4z\"/></svg>Home</a><a class=\"ds-tab\"><svg viewBox=\"0 0 24 24\"><path d=\"M4 19h16M5 15l4-5 4 3 6-7\"/></svg>Progress</a></nav>",
+      "css": ".ds-tabs{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid #e3ddd3;background:#fff}.ds-tab{display:grid;justify-items:center;gap:2px;min-height:56px;padding-block:8px;color:#6b6259;font-size:.75rem;text-decoration:none}.ds-tab-active{color:#1f1b16;font-weight:550}.ds-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}"
+    },
+    {
+      "name": "Undo Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Undo instead of \"are you sure?\"; 5 seconds, one at a time.",
+      "html": "<div class=\"ds-toast\"><span>Food log deleted</span><button class=\"ds-toast-undo\">Undo</button></div>",
+      "css": ".ds-toast{display:flex;align-items:center;gap:12px;max-width:28rem;padding:4px 4px 4px 16px;border-radius:14px;background:#1f1b16;color:#fff;box-shadow:0 4px 16px rgb(31 27 22 / .12)}.ds-toast span{flex:1}.ds-toast-undo{min-height:44px;padding-inline:16px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}.ds-toast-undo:hover{background:rgb(255 255 255 / .12)}"
+    },
+    {
+      "name": "Progress Ring",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Remaining in the middle; Ember first lap, Dusk Violet second lap over goal.",
+      "html": "<div class=\"ds-ring\"><svg viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"52\" class=\"ds-track\"/><circle cx=\"60\" cy=\"60\" r=\"52\" pathLength=\"1\" stroke-dasharray=\"0.62 1\" class=\"ds-lap\"/></svg><div class=\"ds-ring-center\"><b>760</b><span>remaining</span></div></div>",
+      "css": ".ds-ring{position:relative;display:inline-grid;place-items:center;width:220px;aspect-ratio:1}.ds-ring svg{position:absolute;inset:0;rotate:-90deg}.ds-ring circle{fill:none;stroke-width:11}.ds-track{stroke:#efe9df}.ds-lap{stroke:#c85a22;stroke-linecap:round}.ds-ring-center{display:grid;justify-items:center}.ds-ring-center b{font-size:3rem;line-height:1;font-variant-numeric:tabular-nums}.ds-ring-center span{color:#6b6259;font-size:.875rem}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Warm Logbook",
+    "overview": "A calm, paper-warm notebook that answers every entry with a small, pleasing response. The page is quiet: warm off-white paper, white cards, near-black ink, one system font. Color is kept for meaning, so when it appears it says something: ember orange when food goes in, sprout green when activity earns calories back, dusk violet when the day runs over goal. Nothing is ever red because of an amount.\n\nThe logbook is used between sets and at meals, one-handed, many times a day, so it is dense where it counts (one big number, one ring) and generous everywhere a thumb lands. Controls are tactile and punchy: bold labels, pill shapes, a firm squeeze when pressed. Motion is the answer to a log, never a gate in front of the next one: the number counts, the ring fills, a \"−430\" floats up, the card glows, and all of it can be interrupted by the next tap.",
+    "keyCharacteristics": [
+      "Warm neutral paper and ink; color only carries meaning (food, activity, over goal).",
+      "One large tabular number per screen, with a ring that draws the same value.",
+      "Thumb-first: every control at least 44 px; big actions 56 px tall.",
+      "Flat tonal layers; only floating things cast a shadow.",
+      "Motion confirms each log in 600 ms or less and never blocks input; reduced motion gets instant, static equivalents."
+    ],
+    "rules": [
+      {
+        "name": "The Never-Red Rule",
+        "body": "No amount is ever shown in red or as an error. Over goal is Dusk Violet and reads \"N over\". Error Brick is for things that actually failed, like a save.",
+        "section": "colors"
+      },
+      {
+        "name": "The Meaning-Only Rule",
+        "body": "Ember, Sprout and Dusk Violet appear only when they mean food, activity or over goal. Decoration uses neutrals.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Every text color is at least 4.5:1 on Warm Paper and Card White, and every ring color at least 3:1 against Ring Track (WCAG 2.2 AA). Recheck when a color changes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Steady Digits Rule",
+        "body": "Every number that changes uses tabular figures (the `numeric` class) so digits don't jiggle while counting.",
+        "section": "typography"
+      },
+      {
+        "name": "The True Minus Rule",
+        "body": "Negative changes use the minus sign \"−\" (U+2212), never a hyphen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only-Floaters-Cast Rule",
+        "body": "If it scrolls with the page, it has no shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the tokens in `styles.css` by name; never a raw color or size in component CSS.",
+      "**Do** let the real value update at once and animate only what is drawn.",
+      "**Do** pair every color meaning with a sign or word: \"−430\", \"+250\", \"N over\".",
+      "**Do** keep every tap target at least 44px, and the main logging actions 56px.",
+      "**Do** label icon-only and symbol buttons for screen readers with a name that is unique on the screen."
+    ],
+    "donts": [
+      "**Don't** show any amount in red, or treat going over goal as an error.",
+      "**Don't** make anyone wait for an animation, or queue animations one after another.",
+      "**Don't** open the phone keyboard for numbers; use the stepper or keypad.",
+      "**Don't** add shadows to cards or anything that scrolls with the page.",
+      "**Don't** ask \"are you sure?\"; act at once and offer Undo (discarding an active workout is the only exception)."
+    ]
+  }
+}

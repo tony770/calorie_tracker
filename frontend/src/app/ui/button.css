@@ -9,7 +9,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   font: inherit;
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-bold);
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
@@ -17,9 +17,19 @@
   touch-action: manipulation;
 }
 
-/* Instant press feedback: no transition, so nothing to turn off for reduced motion. */
+/* Tactile press: a firm squeeze and a darker fill while held. Instant, with no transition, so
+   there is nothing to turn off for reduced motion. */
 :host(:active:not(:disabled)) {
-  transform: scale(0.97);
+  transform: scale(0.95);
+}
+
+:host(.primary:active:not(:disabled)) {
+  background: var(--color-primary-pressed);
+}
+
+:host(.secondary:active:not(:disabled)),
+:host(.quiet:active:not(:disabled)) {
+  background: var(--color-surface-sunken);
 }
 
 :host(:disabled) {

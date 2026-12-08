@@ -38,6 +38,8 @@ circle {
 }
 
 .center {
+  /* Positioned, so it paints above the absolutely positioned ring rather than under it. */
+  position: relative;
   display: grid;
   justify-items: center;
   gap: var(--space-1);

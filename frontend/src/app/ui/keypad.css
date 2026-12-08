@@ -37,6 +37,7 @@
   color: var(--color-text);
   font: inherit;
   font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   user-select: none;
@@ -45,4 +46,5 @@
 
 .key:active {
   background: var(--color-surface-sunken);
+  transform: scale(0.95);
 }
