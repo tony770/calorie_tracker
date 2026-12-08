@@ -1,0 +1,23 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  /* Decoration only: taps go straight through to whatever is underneath. */
+  pointer-events: none;
+}
+
+.label {
+  grid-area: 1 / 1;
+  opacity: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.food {
+  color: var(--color-food-text);
+}
+
+.activity {
+  color: var(--color-activity-text);
+}
