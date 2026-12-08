@@ -1,0 +1,115 @@
+<main>
+  <header>
+    <h1>Playground</h1>
+    <p class="muted">Dev only: not in production builds. Every ticket-05 building block.</p>
+    <fieldset class="motion-setting">
+      <legend>Motion</legend>
+      @for (setting of ['device', 'reduced', 'full']; track setting) {
+        <label>
+          <input
+            type="radio"
+            name="motion"
+            [checked]="motionSetting() === setting"
+            (change)="setMotion($any(setting))"
+          />
+          {{
+            setting === 'device'
+              ? 'Follow device' + (deviceReduced() ? ' (reduced)' : '')
+              : setting === 'reduced'
+                ? 'Force reduced'
+                : 'Force full'
+          }}
+        </label>
+      }
+    </fieldset>
+  </header>
+
+  <section>
+    <h2>Ring, number, delta label, pulse</h2>
+    <div class="card ring-card" appPulse #pulse="pulse">
+      <div class="ring-wrap">
+        <app-progress-ring [goal]="goal" [remaining]="remaining()" />
+        <app-delta-labels />
+      </div>
+      <p class="muted numeric" data-testid="real-remaining">
+        Real remaining (never delayed): {{ remaining() }} · eaten {{ eaten() }} · burned ≈{{
+          burned()
+        }}
+      </p>
+    </div>
+    <div class="actions">
+      <button type="button" appButton variant="primary" (click)="eat(430)">Eat 430</button>
+      <button type="button" appButton (click)="burn(250)">Burn 250</button>
+      <button type="button" appButton (click)="eatQuickly()">Eat 120 × 5 quickly</button>
+      <button type="button" appButton (click)="eat(2500)">Go over goal</button>
+      <button type="button" appButton variant="quiet" (click)="reset()">Reset</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Animated number</h2>
+    <p class="big">
+      <app-animated-number [value]="counter()" />
+    </p>
+    <div class="actions">
+      <button type="button" appButton (click)="nudgeCounter(-430)">−430</button>
+      <button type="button" appButton (click)="nudgeCounter(250)">+250</button>
+      <button type="button" appButton (click)="nudgeCounter(-25)">−25</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Buttons</h2>
+    <div class="actions">
+      <button type="button" appButton variant="primary">Primary</button>
+      <button type="button" appButton>Secondary</button>
+      <button type="button" appButton variant="quiet">Quiet</button>
+      <button type="button" appButton disabled>Disabled</button>
+    </div>
+    <div class="big-actions">
+      <button type="button" appButton variant="primary" size="large">+ Food</button>
+      <button type="button" appButton size="large">Start workout</button>
+      <button type="button" appButton size="large">Weigh in</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Steppers</h2>
+    <div class="stack">
+      <app-stepper label="Reps" [min]="0" [max]="99" [(value)]="reps" />
+      <app-stepper label="Weight" [step]="2.5" [min]="0" [max]="500" [(value)]="kilograms" />
+      <p class="muted">{{ reps() }} reps × {{ kilograms() }} kg</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Keypad</h2>
+    <app-keypad label="Weight" unit="kg" [decimals]="1" [max]="500" [(entry)]="weightEntry" />
+    <p class="muted">Entry text: "{{ weightEntry() }}"</p>
+  </section>
+
+  <section>
+    <h2>Undo toast</h2>
+    <ul class="foods">
+      @for (food of foods(); track food; let i = $index) {
+        <li>
+          {{ food }}
+          <button
+            type="button"
+            appButton
+            variant="quiet"
+            [attr.aria-label]="'Delete ' + food"
+            (click)="deleteFood(i)"
+          >
+            Delete
+          </button>
+        </li>
+      } @empty {
+        <li class="muted">All deleted. Undo brings the last one back.</li>
+      }
+    </ul>
+  </section>
+</main>
+
+<app-undo-toast />
+<app-tab-bar />

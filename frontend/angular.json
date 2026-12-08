@@ -43,7 +43,13 @@
                 }
               ],
               "outputHashing": "all",
-              "serviceWorker": "ngsw-config.json"
+              "serviceWorker": "ngsw-config.json",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/dev/playground-entry.ts",
+                  "with": "src/app/dev/playground-entry.prod.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,

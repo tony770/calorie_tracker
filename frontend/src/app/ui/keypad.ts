@@ -33,7 +33,7 @@ const ROWS: Key[][] = [
             <button
               type="button"
               class="key"
-              [attr.aria-label]="key === 'backspace' ? 'Delete' : null"
+              [attr.aria-label]="key === 'backspace' ? 'Backspace' : null"
               (click)="press(key)"
             >
               {{ key === 'backspace' ? '⌫' : key }}

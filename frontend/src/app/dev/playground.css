@@ -1,0 +1,91 @@
+main {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4);
+  /* Room for the fixed tab bar. */
+  padding-bottom: calc(var(--tab-bar-height) + var(--space-7));
+}
+
+h1,
+h2 {
+  margin: 0 0 var(--space-3);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.motion-setting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.motion-setting label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-min);
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ring-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.big-actions {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.big {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.foods {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foods li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}

@@ -32,10 +32,9 @@ circle {
   stroke: var(--color-food);
 }
 
-/* Soft, not alarming: a lighter lap drawn over the full first one. */
+/* Soft, not alarming: the over-goal lap is drawn on top of the full first one. */
 .second {
   stroke: var(--color-over);
-  stroke-width: 7;
 }
 
 .center {

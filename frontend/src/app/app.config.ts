@@ -38,3 +38,8 @@ export const appConfig: ApplicationConfig = {
     }),
   ],
 };
+
+/** The dev-only playground (src/app/dev): no API, no session; a router only for the tab bar's links. */
+export const playgroundConfig: ApplicationConfig = {
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter([{ path: '**', children: [] }])],
+};
