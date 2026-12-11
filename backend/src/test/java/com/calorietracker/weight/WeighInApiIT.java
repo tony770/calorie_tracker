@@ -162,8 +162,15 @@ class WeighInApiIT {
         ApiClient alice = onboardedUser("Alice", 80.0);
         long id = json(alice.post("/api/weigh-ins", weighIn("2026-12-05", 79.2))).get("id").asLong();
 
-        assertThat(alice.put("/api/weigh-ins/" + id, Map.of("weightKg", 0)).getStatusCode())
-                .isEqualTo(HttpStatus.BAD_REQUEST);
+        Map<String, Object> missingWeight = new HashMap<>();
+        missingWeight.put("weightKg", null);
+
+        for (Map<String, Object> invalid :
+                List.<Map<String, Object>>of(missingWeight, Map.of("weightKg", 0), Map.of("weightKg", -70), Map.of("weightKg", 1000))) {
+            assertThat(alice.put("/api/weigh-ins/" + id, invalid).getStatusCode())
+                    .as("%s", invalid)
+                    .isEqualTo(HttpStatus.BAD_REQUEST);
+        }
         assertThat(json(alice.get("/api/weigh-ins/" + id)).get("weightKg").decimalValue())
                 .isEqualByComparingTo("79.2");
     }
