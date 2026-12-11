@@ -2,6 +2,8 @@
 
 <!-- impeccable:product-schema 1 -->
 
+**Name:** Spoonlift (ticket 25). A spoon for eating, a lift in the gym: food and lifting in one app.
+
 The full product definition is [the v1 spec](.scratch/v1/spec.md), with terms in [GLOSSARY.md](GLOSSARY.md) and decisions in [docs/adr/](docs/adr/). This file is a short summary for design work. Where the two disagree, the spec wins.
 
 ## Platform

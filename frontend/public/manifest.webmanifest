@@ -1,6 +1,7 @@
 {
-  "name": "Calorie Tracker",
-  "short_name": "Calories",
+  "name": "Spoonlift",
+  "short_name": "Spoonlift",
+  "description": "Log food, lifts and body weight in seconds, and see the day's calories eaten, burned and remaining.",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

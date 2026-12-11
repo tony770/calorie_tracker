@@ -1,4 +1,4 @@
-# Calorie Tracker
+# Spoonlift
 
 **Workouts and weight are as fast to log as food.**
 

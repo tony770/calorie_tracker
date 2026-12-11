@@ -1,5 +1,5 @@
 ---
-name: Calorie Tracker
+name: Spoonlift
 description: A warm, fast logbook for food, lifts and weight, where every log gets a small, pleasing answer.
 colors:
   warm-paper: "#faf7f2"
@@ -108,7 +108,7 @@ components:
     padding: "4px 4px 4px 16px"
 ---
 
-# Design System: Calorie Tracker
+# Design System: Spoonlift
 
 The values here are copied from [`frontend/src/styles.css`](frontend/src/styles.css), which is the source of truth if the two ever disagree (ADR-0011). Product context is in [PRODUCT.md](PRODUCT.md); the decisions behind the palette, type and motion are ADR-0011 to ADR-0013 in [docs/adr/](docs/adr/).
 
