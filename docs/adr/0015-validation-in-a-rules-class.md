@@ -1,6 +1,6 @@
 # ADR-0015: Request validation in a plain rules class, not Bean Validation
 
-Status: accepted (2026-12-10; recorded after ticket 04 built it this way)
+Status: accepted (2026-12-10; recorded after ticket 04 built it this way); amended 2026-12-11
 
 ## Context
 Onboarding and profile edits accept the same fields (display units, time zone, height, calorie goal, protein target) and must reject the same bad values with a 400 before anything is written. One rule needs custom logic: the time zone must be a real IANA name. Spring's usual tool is Bean Validation (`@Valid` with `@NotNull`, `@Min`, `@Max` on the request's fields).
@@ -20,3 +20,7 @@ Onboarding and profile edits accept the same fields (display units, time zone, h
 - Swagger shows field types but not their bounds.
 - A new endpoint that forgets to call `validate()` accepts anything; the 400 tests in each endpoint's IT are what catch it.
 - Switching later is contained: the existing 400 tests check behaviour, not the mechanism, so they stay as the safety net.
+
+## Amendment (2026-12-11, ticket 07)
+A rules class is package-private unless a form in **another package** accepts the same field. Then the rules class of the package that owns the data becomes `public`, and only the rules others need are public. Example: `WeighInRules` in `weight` is public because onboarding (`profile`) records the first weigh-in and checks `weightKg` with `WeighInRules.weightKg`. This replaces the inline onboarding rule this ADR first described. The other package calls the owner's rule rather than copying its bounds, so each field rule still lives in one place.
+

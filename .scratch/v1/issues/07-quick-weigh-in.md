@@ -27,7 +27,7 @@
 - **Home's "Weight X · date" line** is a stand-in; ticket 08 replaces it with the mini trend chart.
 - **Home fetches `/api/profile` for display units.** Profile also fetches it. A shared profile store is a candidate once a third screen needs units.
 - **Known edges, left as is:** undoing a replacement restores the weight but keeps the new `logged_at`; two saves on the same date while the first is still in flight can, if the second fails, leave a placeholder id (`-1`) in local state until Home reloads.
-- **`WeighInRules` is public** (onboarding uses it from another package), which departs from ADR-0015's "package-private" wording.
-- **The weigh-in stepper steps ±0.1 kg / ±0.2 lb**, while ADR-0009 names ±2.5 kg / ±5 lb: those are plate steps for lifts.
+- **`WeighInRules` is public** (onboarding uses it from another package): ADR-0015 is amended for this.
+- **The weigh-in stepper steps ±0.1 kg / ±0.2 lb**: ADR-0009 is amended to scope its ±2.5 kg / ±5 lb to lift weights. The optimistic layer and the weigh-in API are ADR-0016 and ADR-0017.
 - **E2E locally:** Testcontainers needs `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock` on this machine; the build needs JDK 21+ (`/opt/homebrew/opt/openjdk@25`). `weigh-in.spec.ts` blocks service workers so `page.route` can fail a save.
 
