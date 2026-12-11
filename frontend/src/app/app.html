@@ -25,6 +25,7 @@
         <app-onboarding />
       } @else if (state.kind === 'signed-in') {
         <router-outlet />
+        <app-undo-toast />
         <app-tab-bar />
         <p data-testid="signed-in-as">Signed in as {{ state.user.name }}</p>
         @if (status.hasValue()) {

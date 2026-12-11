@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { Onboarding } from './onboarding/onboarding';
 import { GOOGLE_SIGN_IN_URL, Session } from './session';
 import { TabBar } from './ui/tab-bar';
+import { UndoToast } from './ui/undo-toast';
 
 interface Status {
   message: string;
@@ -11,7 +12,7 @@ interface Status {
 
 @Component({
   selector: 'app-root',
-  imports: [Onboarding, RouterOutlet, TabBar],
+  imports: [Onboarding, RouterOutlet, TabBar, UndoToast],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
