@@ -1,0 +1,39 @@
+<section class="home" data-testid="home">
+  <h2 class="visually-hidden">Today</h2>
+
+  @if (dashboard.hasValue()) {
+    @let day = dashboard.value();
+    <app-progress-ring [goal]="day.calorieGoal" [remaining]="day.remaining" />
+
+    <dl class="stats">
+      <div data-testid="stat-eaten">
+        <dt>Eaten</dt>
+        <dd class="numeric">{{ kcal(day.eaten) }}</dd>
+      </div>
+      <div data-testid="stat-burned">
+        <dt>Burned</dt>
+        <!-- Burn is an estimate (user story 23, ADR-0005). -->
+        <dd class="numeric">≈ {{ kcal(day.burned) }}</dd>
+      </div>
+      <div data-testid="stat-protein">
+        <dt>Protein</dt>
+        <dd class="numeric">
+          {{ day.proteinG }}{{ day.proteinTargetG === null ? '' : ' / ' + day.proteinTargetG }} g
+        </dd>
+      </div>
+    </dl>
+  } @else if (dashboard.error()) {
+    <p class="error" role="alert" data-testid="home-error">
+      Can't load today's numbers. Check your connection and reopen Home.
+    </p>
+  }
+
+  <!-- Always shown, even while loading, so every log is one tap away (user story 25). -->
+  <div class="actions">
+    <a appButton variant="primary" size="large" routerLink="/diary" data-testid="add-food"
+      >+ Food</a
+    >
+    <a appButton size="large" routerLink="/workouts" data-testid="start-workout">Start workout</a>
+    <a appButton size="large" routerLink="/progress" data-testid="weigh-in">Weigh in</a>
+  </div>
+</section>

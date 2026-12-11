@@ -1,0 +1,43 @@
+.home {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  max-width: var(--content-max);
+  margin-inline: auto;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+
+/* The number above, its label below. */
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+}
+
+dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
