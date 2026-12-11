@@ -32,12 +32,34 @@
     </p>
   }
 
-  <!-- Always shown, even while loading, so every log is one tap away (user story 25). -->
-  <div class="actions">
-    <a appButton variant="primary" size="large" routerLink="/diary" data-testid="add-food"
-      >+ Food</a
-    >
-    <a appButton size="large" routerLink="/workouts" data-testid="start-workout">Start workout</a>
-    <a appButton size="large" routerLink="/progress" data-testid="weigh-in">Weigh in</a>
-  </div>
+  <!-- Until ticket 08's mini trend chart: the latest weigh-in, which a weigh-in updates at once. -->
+  @if (latestWeight(); as latest) {
+    <p class="latest-weight" data-testid="latest-weight">
+      Weight <span class="numeric">{{ latest.weight }}</span> · {{ latest.date }}
+    </p>
+  }
+
+  @if (weighingIn() && units(); as units) {
+    <app-weigh-in-sheet [units]="units" (closed)="closeWeighIn()" />
+  } @else {
+    <!-- Always shown, even while loading, so every log is one tap away (user story 25). -->
+    <div class="actions">
+      <a appButton variant="primary" size="large" routerLink="/diary" data-testid="add-food"
+        >+ Food</a
+      >
+      <a appButton size="large" routerLink="/workouts" data-testid="start-workout">Start workout</a>
+      <!-- Needs the user's units to show their weight; the profile loads with Home. -->
+      <button
+        type="button"
+        appButton
+        size="large"
+        data-testid="weigh-in"
+        #weighInButton
+        [disabled]="!units() || !weighIns.loaded()"
+        (click)="weighingIn.set(true)"
+      >
+        Weigh in
+      </button>
+    </div>
+  }
 </section>

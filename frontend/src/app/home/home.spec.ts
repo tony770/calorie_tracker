@@ -40,14 +40,53 @@ describe('Home', () => {
     api = TestBed.inject(HttpTestingController);
   });
 
-  /** Opens Home and answers its dashboard request for the device's today. */
-  async function open(answer: (request: ReturnType<HttpTestingController['expectOne']>) => void) {
-    const harness = await RouterTestingHarness.create('/');
+  let harness: RouterTestingHarness;
+
+  /** A metric user who weighed in yesterday, as GET /api/weigh-ins returns it. */
+  const weighedInYesterday = [{ id: 1, localDate: '2026-12-09', weightKg: 80.2 }];
+
+  /**
+   * Opens Home and answers its requests: the dashboard for the device's today, the profile (for
+   * display units) and the weigh-ins.
+   */
+  async function open(
+    answer: (request: ReturnType<HttpTestingController['expectOne']>) => void,
+    { units = 'metric', weighIns = weighedInYesterday } = {},
+  ) {
+    harness = await RouterTestingHarness.create('/');
     TestBed.tick();
     answer(api.expectOne('/api/dashboard?localDate=2026-12-10'));
+    api.expectOne('/api/profile').flush({ displayUnits: units });
+    api.expectOne('/api/weigh-ins').flush(weighIns);
     await harness.fixture.whenStable();
     harness.detectChanges();
     return harness.routeNativeElement as HTMLElement;
+  }
+
+  /** Taps the element with this test id and redraws. */
+  function tap(page: HTMLElement, testId: string) {
+    const element = page.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    if (!element) throw new Error(`No element ${testId}`);
+    element.click();
+    harness.detectChanges();
+  }
+
+  /** Presses a digit on the on-screen keypad. */
+  function pressKey(page: HTMLElement, digit: string) {
+    const key = [...page.querySelectorAll<HTMLElement>('app-keypad button')].find(
+      (button) => button.textContent!.trim() === digit,
+    );
+    if (!key) throw new Error(`No key ${digit}`);
+    key.click();
+    harness.detectChanges();
+  }
+
+  /** Taps a button by its accessible name, such as "Increase weight". */
+  function tapLabelled(page: HTMLElement, label: string) {
+    const button = page.querySelector<HTMLElement>(`button[aria-label="${label}"]`);
+    if (!button) throw new Error(`No button ${label}`);
+    button.click();
+    harness.detectChanges();
   }
 
   /** The text of an element, or of the part of it matched by `inside`, with spacing collapsed. */
@@ -94,7 +133,7 @@ describe('Home', () => {
       page.querySelector<HTMLAnchorElement>(`[data-testid="${testId}"]`)?.getAttribute('href');
     expect(link('add-food')).toBe('/diary');
     expect(link('start-workout')).toBe('/workouts');
-    expect(link('weigh-in')).toBe('/progress');
+    expect(page.querySelector('button[data-testid="weigh-in"]')).not.toBeNull();
     expect(text(page, 'add-food')).toBe('+ Food');
   });
 
@@ -118,5 +157,102 @@ describe('Home', () => {
       '/profile',
     );
     expect(page.querySelector('[data-testid="home-error"]')).toBeNull();
+  });
+
+  describe('weighing in (user stories 38, 39, 43)', () => {
+    it("shows the latest weigh-in in the user's units", async () => {
+      const page = await open((request) => request.flush(emptyDay), { units: 'imperial' });
+
+      expect(text(page, 'latest-weight')).toBe('Weight 176.8 lb · Dec 9');
+    });
+
+    it('opens a quick entry prefilled with the latest weigh-in', async () => {
+      const page = await open((request) => request.flush(emptyDay));
+
+      tap(page, 'weigh-in');
+
+      expect(text(page, 'weigh-in-sheet', 'output')).toBe('80.2');
+    });
+
+    it('saves with one more tap, showing the new weight before the server answers', async () => {
+      const page = await open((request) => request.flush(emptyDay));
+
+      tap(page, 'weigh-in');
+      tap(page, 'save-weigh-in');
+
+      expect(text(page, 'latest-weight')).toBe('Weight 80.2 kg · today');
+      expect(page.querySelector('[data-testid="weigh-in-sheet"]')).toBeNull();
+      const request = api.expectOne({ method: 'POST', url: '/api/weigh-ins' });
+      expect(request.request.body).toMatchObject({ localDate: '2026-12-10', weightKg: 80.2 });
+    });
+
+    it('steps by 0.1 kg for metric users', async () => {
+      const page = await open((request) => request.flush(emptyDay));
+
+      tap(page, 'weigh-in');
+      tapLabelled(page, 'Increase weight');
+
+      expect(text(page, 'weigh-in-sheet', 'output')).toBe('80.3');
+    });
+
+    it('steps by 0.2 lb for imperial users, and saves kg', async () => {
+      const page = await open((request) => request.flush(emptyDay), { units: 'imperial' });
+
+      tap(page, 'weigh-in');
+      tapLabelled(page, 'Decrease weight');
+      expect(text(page, 'weigh-in-sheet', 'output')).toBe('176.6');
+      tap(page, 'save-weigh-in');
+
+      // 176.6 lb in kg, to the gram (ADR-0009).
+      expect(api.expectOne('/api/weigh-ins').request.body).toMatchObject({ weightKg: 80.104 });
+    });
+
+    it('takes a typed weight from the keypad', async () => {
+      const page = await open((request) => request.flush(emptyDay));
+
+      tap(page, 'weigh-in');
+      tap(page, 'type-weight');
+      for (const key of ['7', '9']) pressKey(page, key);
+      tap(page, 'save-weigh-in');
+
+      expect(api.expectOne('/api/weigh-ins').request.body).toMatchObject({ weightKg: 79 });
+    });
+
+    it('says before saving that a weigh-in on the same date will be replaced', async () => {
+      const page = await open((request) => request.flush(emptyDay), {
+        weighIns: [{ id: 1, localDate: '2026-12-10', weightKg: 80.2 }],
+      });
+
+      tap(page, 'weigh-in');
+
+      expect(text(page, 'weigh-in-replaces')).toBe("Replaces today's 80.2 kg");
+    });
+
+    it('can weigh in for a past date', async () => {
+      const page = await open((request) => request.flush(emptyDay));
+      tap(page, 'weigh-in');
+
+      const date = page.querySelector<HTMLInputElement>('[data-testid="weigh-in-date"]')!;
+      expect(date.max).toBe('2026-12-10');
+      date.value = '2026-12-09';
+      date.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+      expect(text(page, 'weigh-in-replaces')).toBe('Replaces the 80.2 kg on Dec 9');
+      tap(page, 'save-weigh-in');
+
+      expect(api.expectOne('/api/weigh-ins').request.body).toMatchObject({
+        localDate: '2026-12-09',
+      });
+    });
+
+    it('closes without saving on Cancel', async () => {
+      const page = await open((request) => request.flush(emptyDay));
+
+      tap(page, 'weigh-in');
+      tap(page, 'cancel-weigh-in');
+
+      expect(page.querySelector('[data-testid="weigh-in-sheet"]')).toBeNull();
+      api.expectNone('/api/weigh-ins');
+    });
   });
 });

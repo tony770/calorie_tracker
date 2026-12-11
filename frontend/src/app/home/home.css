@@ -32,6 +32,16 @@ dd {
   font-weight: var(--weight-bold);
 }
 
+.latest-weight {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.latest-weight .numeric {
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+}
+
 .error {
   color: var(--color-error);
 }

@@ -1,10 +1,23 @@
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { Component, computed, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { formatLocalDate } from '../dates';
 import { Device } from '../device';
 import { formatKcal } from '../motion/kcal-format';
 import { ProgressRing } from '../motion/progress-ring';
 import { Button } from '../ui/button';
+import { DisplayUnits, formatWeight } from '../units';
+import { WeighInSheet } from '../weight/weigh-in-sheet';
+import { WeighIns } from '../weight/weigh-ins';
 
 /** GET /api/dashboard for one local date (spec: Dashboard read model). */
 interface Dashboard {
@@ -19,17 +32,20 @@ interface Dashboard {
 }
 
 /**
- * The Home tab: today's remaining in the ring, where it comes from, and the three one-tap logs
- * (user stories 19–21, 25). The actions lead to placeholder tabs until their tickets land.
+ * The Home tab: today's remaining in the ring, where it comes from, the latest weigh-in, and the
+ * three one-tap logs (user stories 19–21, 25). "Weigh in" opens the quick weigh-in in place of the
+ * actions (user story 38); the other two lead to placeholder tabs until their tickets land.
  */
 @Component({
   selector: 'app-home',
-  imports: [Button, ProgressRing, RouterLink],
+  imports: [Button, ProgressRing, RouterLink, WeighInSheet],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   private readonly today = inject(Device).today();
+  private readonly injector = inject(Injector);
+  protected readonly weighIns = inject(WeighIns);
 
   /** Requested afresh each time Home opens, so it reflects what was logged on other tabs. */
   protected readonly dashboard = httpResource<Dashboard>(
@@ -45,6 +61,35 @@ export class Home {
     const error = this.dashboard.error();
     return error instanceof HttpErrorResponse && error.status === 404;
   });
+
+  /** For the user's display units (ADR-0009). */
+  private readonly profile = httpResource<{ displayUnits: DisplayUnits }>(() => '/api/profile');
+  protected readonly units = computed(() =>
+    this.profile.hasValue() ? this.profile.value().displayUnits : undefined,
+  );
+
+  protected readonly latestWeight = computed(() => {
+    const latest = this.weighIns.latest();
+    const units = this.units();
+    if (!latest || !units) return null;
+    return {
+      weight: formatWeight(latest.weightKg, units),
+      date: formatLocalDate(latest.localDate, this.today),
+    };
+  });
+
+  protected readonly weighingIn = signal(false);
+  private readonly weighInButton = viewChild('weighInButton', { read: ElementRef<HTMLElement> });
+
+  constructor() {
+    this.weighIns.load();
+  }
+
+  /** The sheet replaced the actions; give focus back to the button that opened it. */
+  protected closeWeighIn(): void {
+    this.weighingIn.set(false);
+    afterNextRender(() => this.weighInButton()?.nativeElement.focus(), { injector: this.injector });
+  }
 
   protected readonly formatKcal = formatKcal;
 }
