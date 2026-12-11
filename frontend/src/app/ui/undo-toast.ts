@@ -23,9 +23,9 @@ class SlideIn {
 }
 
 /**
- * Shows the current toast from `Toasts` above the tab bar, with its Undo button. Place it once in
- * the app shell. The host is a live region that is always present, so screen readers announce each
- * new message.
+ * Shows the current toast from `Toasts` above the tab bar, with its Undo button if it has one. Place
+ * it once in the app shell. The host is a live region that is always present, so screen readers
+ * announce each new message, failures included.
  */
 @Component({
   selector: 'app-undo-toast',
@@ -33,9 +33,16 @@ class SlideIn {
   styleUrl: './undo-toast.css',
   template: `
     @for (toast of shown(); track toast.id) {
-      <div class="toast" appSlideIn data-testid="undo-toast">
+      <div
+        class="toast"
+        [class.failure]="toast.kind === 'failure'"
+        appSlideIn
+        [attr.data-testid]="toast.kind === 'failure' ? 'failure-toast' : 'undo-toast'"
+      >
         <span class="message">{{ toast.message }}</span>
-        <button type="button" class="undo" (click)="toasts.undo()">Undo</button>
+        @if (toast.undoable) {
+          <button type="button" class="undo" (click)="toasts.undo()">Undo</button>
+        }
       </div>
     }
   `,

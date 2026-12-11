@@ -57,4 +57,29 @@ describe('Toasts', () => {
     expect(undoSecond).toHaveBeenCalledTimes(1);
     expect(undoFirst).not.toHaveBeenCalled();
   });
+
+  it('shows a failure message without undo, for the same time', () => {
+    const toasts = new Toasts();
+
+    toasts.fail("Couldn't save your weigh-in");
+
+    expect(toasts.current()).toMatchObject({
+      message: "Couldn't save your weigh-in",
+      kind: 'failure',
+      undoable: false,
+    });
+    vi.advanceTimersByTime(5000);
+    expect(toasts.current()).toBeNull();
+  });
+
+  it('a failure replaces an undo toast, so the failed change can no longer be undone', () => {
+    const toasts = new Toasts();
+    const undo = vi.fn();
+    toasts.show('Weigh-in saved', undo);
+
+    toasts.fail("Couldn't save your weigh-in");
+    toasts.undo();
+
+    expect(undo).not.toHaveBeenCalled();
+  });
 });

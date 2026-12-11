@@ -22,6 +22,13 @@
   pointer-events: auto;
 }
 
+/* A failed save: same toast, the error color, and room on the right where Undo would be. */
+.toast.failure {
+  padding-inline-end: var(--space-4);
+  min-height: var(--tap-min);
+  background: var(--color-error);
+}
+
 .message {
   flex: 1;
 }
