@@ -8,12 +8,12 @@
     <dl class="stats">
       <div data-testid="stat-eaten">
         <dt>Eaten</dt>
-        <dd class="numeric">{{ kcal(day.eaten) }}</dd>
+        <dd class="numeric">{{ formatKcal(day.eaten) }}</dd>
       </div>
       <div data-testid="stat-burned">
         <dt>Burned</dt>
         <!-- Burn is an estimate (user story 23, ADR-0005). -->
-        <dd class="numeric">≈ {{ kcal(day.burned) }}</dd>
+        <dd class="numeric">≈ {{ formatKcal(day.burned) }}</dd>
       </div>
       <div data-testid="stat-protein">
         <dt>Protein</dt>
@@ -22,6 +22,10 @@
         </dd>
       </div>
     </dl>
+  } @else if (noGoalYet()) {
+    <p data-testid="home-no-goal">
+      No calorie goal for today yet. <a routerLink="/profile">Set your goal</a> to start the day.
+    </p>
   } @else if (dashboard.error()) {
     <p class="error" role="alert" data-testid="home-error">
       Can't load today's numbers. Check your connection and reopen Home.

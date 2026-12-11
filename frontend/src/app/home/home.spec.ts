@@ -50,10 +50,16 @@ describe('Home', () => {
     return harness.routeNativeElement as HTMLElement;
   }
 
-  function text(page: HTMLElement, testId: string) {
-    const element = page.querySelector(`[data-testid="${testId}"]`);
-    if (!element) throw new Error(`No element ${testId}`);
+  /** The text of an element, or of the part of it matched by `inside`, with spacing collapsed. */
+  function text(page: HTMLElement, testId: string, inside = '') {
+    const element = page.querySelector(`[data-testid="${testId}"] ${inside}`);
+    if (!element) throw new Error(`No element ${testId} ${inside}`);
     return element.textContent!.replace(/\s+/g, ' ').trim();
+  }
+
+  /** The value shown with a stat's label, such as "1,250" for Eaten. */
+  function stat(page: HTMLElement, name: string) {
+    return text(page, `stat-${name}`, 'dd');
   }
 
   it("shows today's goal as remaining when nothing is logged", async () => {
@@ -62,13 +68,6 @@ describe('Home', () => {
     // The ring's screen-reader label carries the real values, never the animated ones.
     expect(text(page, 'home')).toContain('2,400 of 2,400 remaining');
   });
-
-  /** The value shown under a stat's label, such as "1,250" for Eaten. */
-  function stat(page: HTMLElement, name: string) {
-    const value = page.querySelector(`[data-testid="stat-${name}"] dd`);
-    if (!value) throw new Error(`No stat ${name}`);
-    return value.textContent!.replace(/\s+/g, ' ').trim();
-  }
 
   it('shows eaten, burned as an estimate, and protein against its target', async () => {
     const page = await open((request) =>
@@ -106,5 +105,18 @@ describe('Home', () => {
 
     expect(page.querySelector('[data-testid="home-error"]')).not.toBeNull();
     expect(page.querySelector('[data-testid="stat-eaten"]')).toBeNull();
+  });
+
+  it("points to Profile when there is no goal yet on the device's date", async () => {
+    // The device's day can fall before the first goal, e.g. after flying west on sign-up day.
+    const page = await open((request) =>
+      request.flush(null, { status: 404, statusText: 'Not Found' }),
+    );
+
+    expect(text(page, 'home-no-goal')).toContain('No calorie goal for today yet');
+    expect(page.querySelector('[data-testid="home-no-goal"] a')?.getAttribute('href')).toBe(
+      '/profile',
+    );
+    expect(page.querySelector('[data-testid="home-error"]')).toBeNull();
   });
 });

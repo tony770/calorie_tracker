@@ -27,14 +27,19 @@ class DashboardApiIT {
     @LocalServerPort
     int port;
 
-    /** Onboarded on 2026-12-04 with a 2400 kcal goal and a 180 g protein target. */
+    /** Alice, onboarded on 2026-12-04 with a 2400 kcal goal and a 180 g protein target. */
     ApiClient onboardedUser() {
-        ApiClient user = ApiClient.signedIn(port, "Alice");
+        return onboardedUser("Alice", 2400);
+    }
+
+    /** Onboarded on 2026-12-04 with this calorie goal and a 180 g protein target. */
+    ApiClient onboardedUser(String name, int calorieGoal) {
+        ApiClient user = ApiClient.signedIn(port, name);
         Map<String, Object> form = new HashMap<>();
         form.put("displayUnits", "metric");
         form.put("weightKg", 80);
         form.put("heightCm", 180);
-        form.put("calorieGoal", 2400);
+        form.put("calorieGoal", calorieGoal);
         form.put("proteinTargetG", 180);
         form.put("timeZone", "America/New_York");
         form.put("localDate", "2026-12-04");
@@ -82,10 +87,12 @@ class DashboardApiIT {
 
         editProfile(alice, "2026-12-10", 2100, 180);
 
-        assertThat(dashboard(alice, "2026-12-09").get("calorieGoal").asInt()).isEqualTo(2400);
-        assertThat(dashboard(alice, "2026-12-09").get("remaining").asInt()).isEqualTo(2400);
-        assertThat(dashboard(alice, "2026-12-10").get("calorieGoal").asInt()).isEqualTo(2100);
-        assertThat(dashboard(alice, "2026-12-10").get("remaining").asInt()).isEqualTo(2100);
+        JsonNode dayBefore = dashboard(alice, "2026-12-09");
+        JsonNode dayOfChange = dashboard(alice, "2026-12-10");
+        assertThat(dayBefore.get("calorieGoal").asInt()).isEqualTo(2400);
+        assertThat(dayBefore.get("remaining").asInt()).isEqualTo(2400);
+        assertThat(dayOfChange.get("calorieGoal").asInt()).isEqualTo(2100);
+        assertThat(dayOfChange.get("remaining").asInt()).isEqualTo(2100);
     }
 
     @Test
@@ -107,10 +114,19 @@ class DashboardApiIT {
 
     @Test
     void eachUserSeesOnlyTheirOwnDashboard() {
-        onboardedUser();
-        ApiClient bob = ApiClient.signedIn(port, "Bob");
+        ApiClient alice = onboardedUser("Alice", 2400);
+        ApiClient bob = onboardedUser("Bob", 3000);
 
-        assertThat(bob.get("/api/dashboard?localDate=2026-12-10").getStatusCode())
+        assertThat(dashboard(alice, "2026-12-10").get("calorieGoal").asInt()).isEqualTo(2400);
+        assertThat(dashboard(bob, "2026-12-10").get("calorieGoal").asInt()).isEqualTo(3000);
+    }
+
+    @Test
+    void aUserWhoHasNotOnboardedHasNoDashboard() {
+        onboardedUser();
+        ApiClient carol = ApiClient.signedIn(port, "Carol");
+
+        assertThat(carol.get("/api/dashboard?localDate=2026-12-10").getStatusCode())
                 .isEqualTo(HttpStatus.NOT_FOUND);
     }
 

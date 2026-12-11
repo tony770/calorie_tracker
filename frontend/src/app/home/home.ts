@@ -1,5 +1,5 @@
-import { httpResource } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { HttpErrorResponse, httpResource } from '@angular/common/http';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Device } from '../device';
 import { formatKcal } from '../motion/kcal-format';
@@ -36,5 +36,15 @@ export class Home {
     () => `/api/dashboard?localDate=${this.today}`,
   );
 
-  protected readonly kcal = formatKcal;
+  /**
+   * 404: no calorie goal yet on the device's today. It happens when the device's day falls before
+   * the day the user onboarded (a westward flight, a wrong clock); setting the goal on Profile
+   * makes it apply from today.
+   */
+  protected readonly noGoalYet = computed(() => {
+    const error = this.dashboard.error();
+    return error instanceof HttpErrorResponse && error.status === 404;
+  });
+
+  protected readonly formatKcal = formatKcal;
 }
