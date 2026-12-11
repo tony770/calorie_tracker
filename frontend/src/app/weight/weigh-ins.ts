@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Optimistic } from '../optimistic';
+import { Session } from '../session';
 import { DisplayUnits, formatWeight } from '../units';
 
 /** A weigh-in as GET /api/weigh-ins returns it: kg (ADR-0009) on a local date (ADR-0008). */
@@ -37,20 +38,39 @@ const UNSAVED = -1;
 export class WeighIns {
   private readonly http = inject(HttpClient);
   private readonly optimistic = inject(Optimistic);
+  private readonly session = inject(Session);
 
   private readonly list = signal<WeighIn[]>([]);
   private readonly loadedOnce = signal(false);
+  private readonly loadFailedLast = signal(false);
+  /** Counts local changes, so a load answered after one can tell it is out of date. */
+  private changes = 0;
   /** Newest local date first. */
   readonly all = this.list.asReadonly();
   /** False until the first load answers, so a screen can tell "none yet" from "not loaded". */
   readonly loaded = this.loadedOnce.asReadonly();
+  /** The last load failed; a screen can say so. */
+  readonly loadFailed = this.loadFailedLast.asReadonly();
   readonly latest = computed<WeighIn | undefined>(() => this.list()[0]);
+
+  constructor() {
+    // The store outlives a session: never show one user's weigh-ins to the next (user story 12).
+    effect(() => {
+      if (this.session.state().kind === 'signed-out') this.forget();
+    });
+  }
 
   /** Fetches the weigh-ins from the server, replacing what is held. */
   load(): void {
-    this.http.get<WeighIn[]>('/api/weigh-ins').subscribe((list) => {
-      this.list.set(list);
-      this.loadedOnce.set(true);
+    const changesBefore = this.changes;
+    this.http.get<WeighIn[]>('/api/weigh-ins').subscribe({
+      next: (list) => {
+        // A save made while this was on its way isn't in it: keep what is shown instead.
+        if (this.changes === changesBefore) this.list.set(list);
+        this.loadedOnce.set(true);
+        this.loadFailedLast.set(false);
+      },
+      error: () => this.loadFailedLast.set(true),
     });
   }
 
@@ -115,8 +135,15 @@ export class WeighIns {
     };
   }
 
+  private forget(): void {
+    this.list.set([]);
+    this.loadedOnce.set(false);
+    this.loadFailedLast.set(false);
+  }
+
   /** Sets the weigh-in on a local date (none, to remove it), keeping the newest first. */
   private putOn(localDate: string, weighIn: WeighIn | undefined): void {
+    this.changes++;
     this.list.update((list) => {
       const others = list.filter((other) => other.localDate !== localDate);
       const next = weighIn ? [...others, weighIn] : others;

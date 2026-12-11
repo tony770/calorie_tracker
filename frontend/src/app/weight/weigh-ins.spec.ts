@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideApiHttpClient } from '../app.config';
+import { Session } from '../session';
 import { Toasts } from '../ui/toasts';
 import { WeighIns } from './weigh-ins';
 
@@ -145,5 +146,37 @@ describe('WeighIns', () => {
     const request = api.expectOne({ method: 'PUT', url: '/api/weigh-ins/1' });
     expect(request.request.body).toEqual({ weightKg: 80.2 });
     request.flush({ id: 1, localDate: '2026-12-10', weightKg: 80.2 });
+  });
+
+  it("doesn't let a reload that answers late wipe out a weigh-in saved meanwhile", () => {
+    loaded([{ id: 1, localDate: '2026-12-09', weightKg: 80.2 }]);
+    weighIns.load(); // Home opened again…
+    weighIns.save({ localDate: '2026-12-10', weightKg: 79.8, loggedAt, units: 'metric' });
+
+    // …and its list, read before the save, arrives after it.
+    api
+      .expectOne({ method: 'GET', url: '/api/weigh-ins' })
+      .flush([{ id: 1, localDate: '2026-12-09', weightKg: 80.2 }]);
+
+    expect(weighIns.latest()).toMatchObject({ localDate: '2026-12-10', weightKg: 79.8 });
+    api.expectOne({ method: 'POST', url: '/api/weigh-ins' });
+  });
+
+  it('says when the weigh-ins could not be loaded', () => {
+    weighIns.load();
+    api.expectOne('/api/weigh-ins').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(weighIns.loadFailed()).toBe(true);
+    expect(weighIns.loaded()).toBe(false);
+  });
+
+  it("forgets the user's weigh-ins when their session ends, so the next user never sees them", () => {
+    loaded([{ id: 1, localDate: '2026-12-09', weightKg: 80.2 }]);
+
+    TestBed.inject(Session).ended();
+    TestBed.tick();
+
+    expect(weighIns.all()).toEqual([]);
+    expect(weighIns.loaded()).toBe(false);
   });
 });

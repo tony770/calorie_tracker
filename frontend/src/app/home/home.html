@@ -39,6 +39,12 @@
     </p>
   }
 
+  @if (weighIns.loadFailed()) {
+    <p class="error" role="alert" data-testid="weigh-ins-error">
+      Can't load your weigh-ins. Check your connection and reopen Home.
+    </p>
+  }
+
   @if (weighingIn() && units(); as units) {
     <app-weigh-in-sheet [units]="units" (closed)="closeWeighIn()" />
   } @else {

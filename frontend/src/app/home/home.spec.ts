@@ -51,13 +51,18 @@ describe('Home', () => {
    */
   async function open(
     answer: (request: ReturnType<HttpTestingController['expectOne']>) => void,
-    { units = 'metric', weighIns = weighedInYesterday } = {},
+    { units = 'metric', weighIns = weighedInYesterday as typeof weighedInYesterday | 'fails' } = {},
   ) {
     harness = await RouterTestingHarness.create('/');
     TestBed.tick();
     answer(api.expectOne('/api/dashboard?localDate=2026-12-10'));
     api.expectOne('/api/profile').flush({ displayUnits: units });
-    api.expectOne('/api/weigh-ins').flush(weighIns);
+    const weighInsRequest = api.expectOne('/api/weigh-ins');
+    if (weighIns === 'fails') {
+      weighInsRequest.flush(null, { status: 500, statusText: 'Server Error' });
+    } else {
+      weighInsRequest.flush(weighIns);
+    }
     await harness.fixture.whenStable();
     harness.detectChanges();
     return harness.routeNativeElement as HTMLElement;
@@ -243,6 +248,15 @@ describe('Home', () => {
       expect(api.expectOne('/api/weigh-ins').request.body).toMatchObject({
         localDate: '2026-12-09',
       });
+    });
+
+    it("says so when the weigh-ins can't be loaded, rather than leaving Weigh in dead", async () => {
+      const page = await open((request) => request.flush(emptyDay), { weighIns: 'fails' });
+
+      expect(text(page, 'weigh-ins-error')).toContain("Can't load your weigh-ins");
+      expect(page.querySelector<HTMLButtonElement>('[data-testid="weigh-in"]')!.disabled).toBe(
+        true,
+      );
     });
 
     it('closes without saving on Cancel', async () => {
