@@ -22,6 +22,12 @@ test('a new user onboards in imperial, then edits their profile', async ({ page 
 
   await expect(page.getByTestId('signed-in-as')).toHaveText('Signed in as Alice');
 
+  // Home: with nothing logged, the whole goal remains.
+  await expect(page.getByTestId('home')).toContainText('2,400 of 2,400 remaining');
+  await expect(page.getByTestId('stat-eaten')).toContainText('0');
+  await expect(page.getByTestId('stat-burned')).toContainText('≈ 0');
+  await expect(page.getByTestId('stat-protein')).toContainText('0 / 180 g');
+
   // A returning user skips onboarding.
   await page.reload();
   await expect(page.getByTestId('signed-in-as')).toBeVisible();
@@ -47,4 +53,10 @@ test('a new user onboards in imperial, then edits their profile', async ({ page 
   await expect(page.getByTestId('calorie-goal')).toHaveValue('2100');
   await expect(page.getByTestId('protein-target')).toHaveValue('');
   await expect(page.getByTestId('height-feet')).toHaveValue('5');
+
+  // Home now uses today's new goal, and protein has no target.
+  await page.getByTestId('tab-home').click();
+  await expect(page.getByTestId('home')).toContainText('2,100 of 2,100 remaining');
+  await expect(page.getByTestId('stat-protein')).toContainText('0 g');
+  await expect(page.getByTestId('stat-protein')).not.toContainText('/');
 });
