@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { httpResource } from '@angular/common/http';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { Onboarding } from './onboarding/onboarding';
 import { GOOGLE_SIGN_IN_URL, Session } from './session';
+import { TabBar } from './ui/tab-bar';
 
 interface Status {
   message: string;
@@ -10,7 +11,7 @@ interface Status {
 
 @Component({
   selector: 'app-root',
-  imports: [Onboarding, RouterLink, RouterOutlet],
+  imports: [Onboarding, RouterOutlet, TabBar],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })

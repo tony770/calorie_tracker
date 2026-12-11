@@ -28,7 +28,7 @@ test('a new user onboards in imperial, then edits their profile', async ({ page 
   await expect(page.getByTestId('onboarding')).toHaveCount(0);
 
   // The profile shows what was entered, in the user's units.
-  await page.getByTestId('nav-profile').click();
+  await page.getByTestId('tab-profile').click();
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByTestId('height-feet')).toHaveValue('5');
   await expect(page.getByTestId('height-inches')).toHaveValue('11');

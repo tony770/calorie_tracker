@@ -24,5 +24,5 @@ export async function onboard(page: Page) {
   await page.getByTestId('height-cm').fill('180');
   await page.getByTestId('calorie-goal').fill('2200');
   await page.getByTestId('start').click();
-  await expect(page.getByTestId('nav-profile')).toBeVisible();
+  await expect(page.getByTestId('tab-profile')).toBeVisible();
 }

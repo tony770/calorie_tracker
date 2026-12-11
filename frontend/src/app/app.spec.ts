@@ -65,6 +65,23 @@ describe('App shell', () => {
     );
   });
 
+  it('shows the five bottom tabs, and an unbuilt tab leads to its placeholder', async () => {
+    const fixture = await render();
+    signedInAs('Alice').flush({ message: 'All systems go' });
+    let page = await settle(fixture);
+
+    const tabs = [...page.querySelectorAll('[data-testid^="tab-"]')].map((tab) =>
+      tab.textContent?.trim(),
+    );
+    expect(tabs).toEqual(['Home', 'Diary', 'Workouts', 'Progress', 'Profile']);
+
+    page.querySelector<HTMLAnchorElement>('[data-testid="tab-diary"]')!.click();
+    page = await settle(fixture);
+    window.history.replaceState(null, '', '/');
+
+    expect(page.querySelector('[data-testid="coming-soon"] h2')?.textContent).toBe('Diary');
+  });
+
   it('signs out with the CSRF token and returns to the sign-in screen', async () => {
     document.cookie = 'XSRF-TOKEN=token-from-server';
     const fixture = await render();

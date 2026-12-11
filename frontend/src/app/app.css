@@ -1,6 +1,8 @@
 main {
   font-family: system-ui, sans-serif;
   padding: 1.5rem;
+  /* Room for the fixed bottom tabs, so they never cover the end of a screen. */
+  padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-5));
 }
 
 .sign-in,

@@ -24,11 +24,8 @@
       @if (state.kind === 'signed-in' && !state.user.onboarded) {
         <app-onboarding />
       } @else if (state.kind === 'signed-in') {
-        <nav>
-          <a routerLink="/" data-testid="nav-home">Home</a>
-          <a routerLink="/profile" data-testid="nav-profile">Profile</a>
-        </nav>
         <router-outlet />
+        <app-tab-bar />
         <p data-testid="signed-in-as">Signed in as {{ state.user.name }}</p>
         @if (status.hasValue()) {
           <p data-testid="status-message">{{ status.value().message }}</p>
