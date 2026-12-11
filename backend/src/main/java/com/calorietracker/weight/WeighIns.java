@@ -13,7 +13,10 @@ import org.springframework.stereotype.Service;
 public class WeighIns {
 
     /** A weigh-in as its owner sees it. */
-    record WeighIn(LocalDate localDate, BigDecimal weightKg) {}
+    record WeighIn(long id, LocalDate localDate, BigDecimal weightKg) {}
+
+    /** A saved weigh-in, and the weight it replaced on that local date (null if the date had none). */
+    public record Saved(long id, LocalDate localDate, BigDecimal weightKg, BigDecimal replacedWeightKg) {}
 
     private final JdbcClient db;
 
@@ -21,23 +24,38 @@ public class WeighIns {
         this.db = db;
     }
 
-    /** Records a weigh-in on the client's local date. Replacing a same-day weigh-in arrives in ticket 07. */
-    public void record(long userId, LocalDate localDate, OffsetDateTime loggedAt, BigDecimal weightKg) {
-        db.sql("""
-                INSERT INTO weigh_ins (user_id, local_date, logged_at, weight_kg)
-                VALUES (:userId, :localDate, :loggedAt, :weightKg)
+    /**
+     * Records a weigh-in on the client's local date. A weigh-in already on that date is replaced in place
+     * (same id) and its weight reported, so the client can say so and offer to put it back (user story 39).
+     */
+    public Saved record(long userId, LocalDate localDate, OffsetDateTime loggedAt, BigDecimal weightKg) {
+        // One statement: "previous" sees the table as it was before the upsert ran.
+        return db.sql("""
+                WITH previous AS (
+                    SELECT weight_kg FROM weigh_ins WHERE user_id = :userId AND local_date = :localDate
+                ), saved AS (
+                    INSERT INTO weigh_ins (user_id, local_date, logged_at, weight_kg)
+                    VALUES (:userId, :localDate, :loggedAt, :weightKg)
+                    ON CONFLICT (user_id, local_date)
+                        DO UPDATE SET logged_at = EXCLUDED.logged_at, weight_kg = EXCLUDED.weight_kg
+                    RETURNING id, local_date, weight_kg
+                )
+                SELECT saved.id, saved.local_date, saved.weight_kg,
+                       (SELECT weight_kg FROM previous) AS replaced_weight_kg
+                FROM saved
                 """)
                 .param("userId", userId)
                 .param("localDate", localDate)
                 .param("loggedAt", loggedAt)
                 .param("weightKg", StoredKg.of(weightKg))
-                .update();
+                .query(Saved.class)
+                .single();
     }
 
     /** The user's weigh-ins, newest first. */
     List<WeighIn> list(long userId) {
         return db.sql("""
-                SELECT local_date, weight_kg FROM weigh_ins
+                SELECT id, local_date, weight_kg FROM weigh_ins
                 WHERE user_id = :userId
                 ORDER BY local_date DESC
                 """)

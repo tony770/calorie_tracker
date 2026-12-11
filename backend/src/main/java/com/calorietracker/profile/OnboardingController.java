@@ -1,6 +1,7 @@
 package com.calorietracker.profile;
 
 import com.calorietracker.auth.SignedInUser;
+import com.calorietracker.weight.WeighInRules;
 import com.calorietracker.weight.WeighIns;
 import io.swagger.v3.oas.annotations.Operation;
 import java.math.BigDecimal;
@@ -39,9 +40,7 @@ class OnboardingController {
             ProfileRules.heightCm(heightCm);
             ProfileRules.calorieGoal(calorieGoal);
             ProfileRules.proteinTargetG(proteinTargetG);
-            ProfileRules.require(
-                    weightKg != null && weightKg.signum() > 0 && weightKg.compareTo(new BigDecimal("1000")) < 0,
-                    "weightKg must be between 0 and 1000");
+            WeighInRules.weightKg(weightKg);
             ProfileRules.require(localDate != null, "localDate is required");
             ProfileRules.require(loggedAt != null, "loggedAt is required");
         }
