@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -50,6 +51,32 @@ public class WeighIns {
                 .param("weightKg", StoredKg.of(weightKg))
                 .query(Saved.class)
                 .single();
+    }
+
+    /** The user's weigh-in with this id; empty if there is none or another user owns it. */
+    Optional<WeighIn> find(long userId, long id) {
+        return db.sql("SELECT id, local_date, weight_kg FROM weigh_ins WHERE id = :id AND user_id = :userId")
+                .param("id", id)
+                .param("userId", userId)
+                .query(WeighIn.class)
+                .optional();
+    }
+
+    /** Changes the weight of the user's weigh-in; false if there is none or another user owns it. */
+    boolean changeWeight(long userId, long id, BigDecimal weightKg) {
+        return db.sql("UPDATE weigh_ins SET weight_kg = :weightKg WHERE id = :id AND user_id = :userId")
+                .param("weightKg", StoredKg.of(weightKg))
+                .param("id", id)
+                .param("userId", userId)
+                .update() == 1;
+    }
+
+    /** Deletes the user's weigh-in; false if there is none or another user owns it. */
+    boolean delete(long userId, long id) {
+        return db.sql("DELETE FROM weigh_ins WHERE id = :id AND user_id = :userId")
+                .param("id", id)
+                .param("userId", userId)
+                .update() == 1;
     }
 
     /** The user's weigh-ins, newest first. */

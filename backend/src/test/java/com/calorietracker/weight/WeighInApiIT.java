@@ -145,6 +145,41 @@ class WeighInApiIT {
     }
 
     @Test
+    void theOwnerCanChangeAWeighInsWeight() {
+        ApiClient alice = onboardedUser("Alice", 80.0);
+        long id = json(alice.post("/api/weigh-ins", weighIn("2026-12-05", 79.2))).get("id").asLong();
+
+        ResponseEntity<String> updated = alice.put("/api/weigh-ins/" + id, Map.of("weightKg", 79.6));
+
+        assertThat(updated.getStatusCode()).isEqualTo(HttpStatus.OK);
+        JsonNode read = json(alice.get("/api/weigh-ins/" + id));
+        assertThat(read.get("localDate").asText()).isEqualTo("2026-12-05");
+        assertThat(read.get("weightKg").decimalValue()).isEqualByComparingTo("79.6");
+    }
+
+    @Test
+    void anInvalidWeightIsRejectedOnUpdateAndChangesNothing() {
+        ApiClient alice = onboardedUser("Alice", 80.0);
+        long id = json(alice.post("/api/weigh-ins", weighIn("2026-12-05", 79.2))).get("id").asLong();
+
+        assertThat(alice.put("/api/weigh-ins/" + id, Map.of("weightKg", 0)).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(json(alice.get("/api/weigh-ins/" + id)).get("weightKg").decimalValue())
+                .isEqualByComparingTo("79.2");
+    }
+
+    @Test
+    void theOwnerCanDeleteAWeighIn() {
+        ApiClient alice = onboardedUser("Alice", 80.0);
+        long id = json(alice.post("/api/weigh-ins", weighIn("2026-12-05", 79.2))).get("id").asLong();
+
+        assertThat(alice.delete("/api/weigh-ins/" + id).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        assertThat(alice.get("/api/weigh-ins/" + id).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(json(alice.get("/api/weigh-ins")).findValuesAsText("localDate")).containsExactly(ONBOARDING_DATE);
+    }
+
+    @Test
     void signedOutVisitorsCannotWeighIn() {
         ApiClient visitor = ApiClient.anonymous(port);
 
