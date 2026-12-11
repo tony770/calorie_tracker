@@ -26,6 +26,16 @@ export function fromStoredKg(kg: number, units: DisplayUnits): number {
   return round(weight, 1);
 }
 
+/** A stored kg value as the user reads it: "225 lb", "80.3 kg". */
+export function formatWeight(kg: number, units: DisplayUnits): string {
+  return `${fromStoredKg(kg, units)} ${weightUnit(units)}`;
+}
+
+/** The unit body weight is shown and typed in. */
+export function weightUnit(units: DisplayUnits): 'kg' | 'lb' {
+  return units === 'imperial' ? 'lb' : 'kg';
+}
+
 /** A typed imperial height as the cm value the server stores (one decimal place). */
 export function feetInchesToCm({ feet, inches }: FeetInches): number {
   return round((feet * 12 + inches) * CM_PER_INCH, 1);

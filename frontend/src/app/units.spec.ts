@@ -1,4 +1,4 @@
-import { cmToFeetInches, feetInchesToCm, fromStoredKg, toStoredKg } from './units';
+import { cmToFeetInches, feetInchesToCm, formatWeight, fromStoredKg, toStoredKg } from './units';
 
 /** Pure unit conversion (ADR-0009): storage is metric, the user sees and types their display units. */
 describe('Body weight units', () => {
@@ -55,5 +55,12 @@ describe('Height units', () => {
   it('rounds a metric height to whole inches without ever showing 12 inches', () => {
     // 182.6 cm is 71.89 in: it must read 6'0", not 5'12".
     expect(cmToFeetInches(182.6)).toEqual({ feet: 6, inches: 0 });
+  });
+});
+
+describe('formatWeight', () => {
+  it("shows a stored weight in the user's units, with the unit", () => {
+    expect(formatWeight(102.058, 'imperial')).toBe('225 lb');
+    expect(formatWeight(80.25, 'metric')).toBe('80.3 kg');
   });
 });
