@@ -15,7 +15,8 @@ import { Device } from '../device';
 import { formatKcal } from '../motion/kcal-format';
 import { ProgressRing } from '../motion/progress-ring';
 import { Button } from '../ui/button';
-import { DisplayUnits, formatWeight } from '../units';
+import { DisplayUnits, formatWeight, formatWeightChange } from '../units';
+import { TrendChart } from '../weight/trend-chart';
 import { WeighInSheet } from '../weight/weigh-in-sheet';
 import { WeighIns } from '../weight/weigh-ins';
 
@@ -32,18 +33,21 @@ interface Dashboard {
 }
 
 /**
- * The Home tab: today's remaining in the ring, where it comes from, the latest weigh-in, and the
+ * The Home tab: today's remaining in the ring, where it comes from, the latest weigh-in with the
+ * mini trend chart, and the
  * three one-tap logs (user stories 19–21, 25). "Weigh in" opens the quick weigh-in in place of the
  * actions (user story 38); the other two lead to placeholder tabs until their tickets land.
  */
 @Component({
   selector: 'app-home',
-  imports: [Button, ProgressRing, RouterLink, WeighInSheet],
+  imports: [Button, ProgressRing, RouterLink, TrendChart, WeighInSheet],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
-  private readonly today = inject(Device).today();
+  protected readonly today = inject(Device).today();
+  /** The mini chart's window: about a month (user story 27). */
+  protected readonly miniChartDays = 30;
   private readonly injector = inject(Injector);
   protected readonly weighIns = inject(WeighIns);
 
@@ -75,7 +79,20 @@ export class Home {
     return {
       weight: formatWeight(latest.weightKg, units),
       date: formatLocalDate(latest.localDate, this.today),
+      units,
     };
+  });
+
+  /** The trend in words, such as "Trend 80.4 kg · −0.3 kg this week"; also the chart's label. */
+  protected readonly trendCaption = computed(() => {
+    const trend = this.weighIns.trend();
+    const units = this.units();
+    const latest = trend?.points.at(-1);
+    if (!trend || !units || !latest) return null;
+    const weight = `Trend ${formatWeight(latest.trendKg, units)}`;
+    return trend.change7Kg === null
+      ? weight
+      : `${weight} · ${formatWeightChange(trend.change7Kg, units)} this week`;
   });
 
   protected readonly weighingIn = signal(false);

@@ -32,13 +32,6 @@
     </p>
   }
 
-  <!-- Until ticket 08's mini trend chart: the latest weigh-in, which a weigh-in updates at once. -->
-  @if (latestWeight(); as latest) {
-    <p class="latest-weight" data-testid="latest-weight">
-      Weight <span class="numeric">{{ latest.weight }}</span> · {{ latest.date }}
-    </p>
-  }
-
   @if (weighIns.loadFailed()) {
     <p class="error" role="alert" data-testid="weigh-ins-error">
       Can't load your weigh-ins. Check your connection and reopen Home.
@@ -67,5 +60,30 @@
         Weigh in
       </button>
     </div>
+  }
+
+  <!--
+    The latest weigh-in changes the moment it's saved; the trend follows once the server has it.
+    The card leads to Progress, where weigh-ins are edited (user story 27). It sits below the
+    actions so all three stay above the fold (user story 25).
+  -->
+  @if (latestWeight(); as latest) {
+    <a class="weight-card" routerLink="/progress" data-testid="weight-trend">
+      <p class="latest-weight" data-testid="latest-weight">
+        Weight <span class="numeric">{{ latest.weight }}</span> · {{ latest.date }}
+      </p>
+      @if (trendCaption(); as caption) {
+        <app-trend-chart
+          size="mini"
+          [weighIns]="weighIns.all()"
+          [trend]="weighIns.trend()?.points ?? []"
+          [today]="today"
+          [days]="miniChartDays"
+          [units]="latest.units"
+          [label]="caption"
+        />
+        <p class="trend-caption numeric" aria-hidden="true">{{ caption }}</p>
+      }
+    </a>
   }
 </section>

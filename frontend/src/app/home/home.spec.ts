@@ -62,6 +62,11 @@ describe('Home', () => {
       weighInsRequest.flush(null, { status: 500, statusText: 'Server Error' });
     } else {
       weighInsRequest.flush(weighIns);
+      api.expectOne('/api/weight-trend?localDate=2026-12-10').flush({
+        points: [...weighIns].reverse().map((weighIn) => ({ ...weighIn, trendKg: 80.4 })),
+        change7Kg: -0.3,
+        change30Kg: null,
+      });
     }
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -169,6 +174,17 @@ describe('Home', () => {
       const page = await open((request) => request.flush(emptyDay), { units: 'imperial' });
 
       expect(text(page, 'latest-weight')).toBe('Weight 176.8 lb · Dec 9');
+    });
+
+    it('shows the mini trend chart, with the trend in words, leading to Progress', async () => {
+      const page = await open((request) => request.flush(emptyDay));
+
+      const card = page.querySelector<HTMLAnchorElement>('[data-testid="weight-trend"]');
+      expect(card?.getAttribute('href')).toBe('/progress');
+      expect(text(page, 'weight-trend', '.trend-caption')).toBe(
+        'Trend 80.4 kg · −0.3 kg this week',
+      );
+      expect(page.querySelector('[data-testid="weight-trend"] app-trend-chart svg')).not.toBeNull();
     });
 
     it('opens a quick entry prefilled with the latest weigh-in', async () => {
