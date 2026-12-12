@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideApiHttpClient } from '../app.config';
+import { Device } from '../device';
 import { Session } from '../session';
 import { Toasts } from '../ui/toasts';
 import { WeighIns } from './weigh-ins';
@@ -15,17 +16,25 @@ describe('WeighIns', () => {
   let toasts: Toasts;
 
   const loggedAt = new Date('2026-12-10T07:30:00Z');
+  const TODAY = '2026-12-10';
+  const TREND_URL = `/api/weight-trend?localDate=${TODAY}`;
 
   beforeEach(() => {
     vi.useFakeTimers();
     TestBed.configureTestingModule({
-      providers: [provideApiHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideApiHttpClient(),
+        provideHttpClientTesting(),
+        { provide: Device, useValue: { today: () => TODAY, now: () => new Date(loggedAt) } },
+      ],
     });
     api = TestBed.inject(HttpTestingController);
     weighIns = TestBed.inject(WeighIns);
     toasts = TestBed.inject(Toasts);
   });
   afterEach(() => {
+    // Every saved change fetches the trend again; the tests that care answer it themselves.
+    api.match(TREND_URL);
     api.verify();
     vi.useRealTimers();
   });
@@ -34,6 +43,16 @@ describe('WeighIns', () => {
   function loaded(list: { id: number; localDate: string; weightKg: number }[]) {
     weighIns.load();
     api.expectOne('/api/weigh-ins').flush(list);
+    api.expectOne(TREND_URL).flush(trendOf(list));
+  }
+
+  /** A trend as GET /api/weight-trend answers it, for weigh-ins given newest first. */
+  function trendOf(list: { id: number; localDate: string; weightKg: number }[], trendKg = 80) {
+    return {
+      points: [...list].reverse().map((weighIn) => ({ ...weighIn, trendKg })),
+      change7Kg: null,
+      change30Kg: null,
+    };
   }
 
   /** Lets the answered request reach the store, without moving the clock. */
@@ -46,6 +65,22 @@ describe('WeighIns', () => {
     ]);
 
     expect(weighIns.latest()).toEqual({ id: 2, localDate: '2026-12-09', weightKg: 80.2 });
+  });
+
+  it("loads the trend with the weigh-ins, as of the device's today", () => {
+    weighIns.load();
+    api.expectOne('/api/weigh-ins').flush([{ id: 1, localDate: '2026-12-09', weightKg: 80.2 }]);
+    api.expectOne(TREND_URL).flush({
+      points: [{ id: 1, localDate: '2026-12-09', weightKg: 80.2, trendKg: 80.2 }],
+      change7Kg: -0.4,
+      change30Kg: null,
+    });
+
+    expect(weighIns.trend()).toEqual({
+      points: [{ id: 1, localDate: '2026-12-09', weightKg: 80.2, trendKg: 80.2 }],
+      change7Kg: -0.4,
+      change30Kg: null,
+    });
   });
 
   it('shows a new weigh-in before the server answers, and posts it', () => {
@@ -160,6 +195,118 @@ describe('WeighIns', () => {
 
     expect(weighIns.latest()).toMatchObject({ localDate: '2026-12-10', weightKg: 79.8 });
     api.expectOne({ method: 'POST', url: '/api/weigh-ins' });
+  });
+
+  describe('editing a past weigh-in', () => {
+    const dec9 = { id: 1, localDate: '2026-12-09', weightKg: 80.2 };
+    const dec10 = { id: 2, localDate: '2026-12-10', weightKg: 79.8 };
+
+    it('shows the new weight at once, saves it, then fetches the trend it changed', async () => {
+      loaded([dec10, dec9]);
+
+      weighIns.edit(dec9, 81);
+
+      expect(weighIns.on('2026-12-09')?.weightKg).toBe(81);
+      const request = api.expectOne({ method: 'PUT', url: '/api/weigh-ins/1' });
+      expect(request.request.body).toEqual({ weightKg: 81 });
+      request.flush({ ...dec9, weightKg: 81 });
+      await settle();
+
+      const newTrend = trendOf([dec10, { ...dec9, weightKg: 81 }], 80.5);
+      api.expectOne(TREND_URL).flush(newTrend);
+      expect(weighIns.trend()).toEqual(newTrend);
+      expect(toasts.current()).toMatchObject({ message: 'Weigh-in changed', undoable: true });
+    });
+
+    it('undoes an edit by putting the old weight back', async () => {
+      loaded([dec10, dec9]);
+      weighIns.edit(dec9, 81);
+      api.expectOne('/api/weigh-ins/1').flush({ ...dec9, weightKg: 81 });
+      await settle();
+
+      toasts.undo();
+
+      expect(weighIns.on('2026-12-09')?.weightKg).toBe(80.2);
+      const request = api.expectOne({ method: 'PUT', url: '/api/weigh-ins/1' });
+      expect(request.request.body).toEqual({ weightKg: 80.2 });
+      request.flush(dec9);
+    });
+
+    it('rolls a failed edit back', async () => {
+      loaded([dec10, dec9]);
+
+      weighIns.edit(dec9, 81);
+      api.expectOne('/api/weigh-ins/1').flush(null, { status: 500, statusText: 'Server Error' });
+      await settle();
+
+      expect(weighIns.all()).toEqual([dec10, dec9]);
+      expect(toasts.current()).toMatchObject({ kind: 'failure' });
+    });
+  });
+
+  describe('deleting a past weigh-in', () => {
+    const dec9 = { id: 1, localDate: '2026-12-09', weightKg: 80.2 };
+    const dec10 = { id: 2, localDate: '2026-12-10', weightKg: 79.8 };
+
+    it('takes it out at once, deletes it, then fetches the trend', async () => {
+      loaded([dec10, dec9]);
+
+      weighIns.delete(dec9);
+
+      expect(weighIns.all()).toEqual([dec10]);
+      api
+        .expectOne({ method: 'DELETE', url: '/api/weigh-ins/1' })
+        .flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      api.expectOne(TREND_URL).flush(trendOf([dec10]));
+      expect(weighIns.trend()?.points.map((point) => point.id)).toEqual([2]);
+      expect(toasts.current()).toMatchObject({ message: 'Weigh-in deleted', undoable: true });
+    });
+
+    it('undoes a delete by weighing in again on that date, under its new id', async () => {
+      loaded([dec10, dec9]);
+      weighIns.delete(dec9);
+      api.expectOne('/api/weigh-ins/1').flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+
+      toasts.undo();
+
+      expect(weighIns.on('2026-12-09')?.weightKg).toBe(80.2);
+      const request = api.expectOne({ method: 'POST', url: '/api/weigh-ins' });
+      expect(request.request.body).toMatchObject({ localDate: '2026-12-09', weightKg: 80.2 });
+      request.flush({ id: 7, localDate: '2026-12-09', weightKg: 80.2, replacedWeightKg: null });
+      await settle();
+
+      expect(weighIns.on('2026-12-09')?.id).toBe(7);
+    });
+
+    it('puts a weigh-in whose delete failed back', async () => {
+      loaded([dec10, dec9]);
+
+      weighIns.delete(dec9);
+      api.expectOne('/api/weigh-ins/1').flush(null, { status: 500, statusText: 'Server Error' });
+      await settle();
+
+      expect(weighIns.all()).toEqual([dec10, dec9]);
+      expect(toasts.current()).toMatchObject({ kind: 'failure' });
+    });
+  });
+
+  it('keeps the newest trend when an older request answers after it', async () => {
+    const dec9 = { id: 1, localDate: '2026-12-09', weightKg: 80.2 };
+    loaded([dec9]);
+    weighIns.load(); // Home opened again, while…
+    api.expectOne('/api/weigh-ins').flush([dec9]);
+    weighIns.edit(dec9, 81); // …an edit saves, and fetches the trend once more.
+    api.expectOne('/api/weigh-ins/1').flush({ ...dec9, weightKg: 81 });
+    await settle();
+
+    const [older, newer] = api.match(TREND_URL);
+    newer.flush(trendOf([{ ...dec9, weightKg: 81 }], 81));
+    older.flush(trendOf([dec9], 80.2));
+
+    expect(weighIns.trend()?.points[0].trendKg).toBe(81);
   });
 
   it('says when the weigh-ins could not be loaded', () => {

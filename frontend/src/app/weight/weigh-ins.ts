@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
+import { Device } from '../device';
 import { Optimistic } from '../optimistic';
 import { Session } from '../session';
 import { DisplayUnits, formatWeight } from '../units';
@@ -10,6 +11,21 @@ export interface WeighIn {
   id: number;
   localDate: string;
   weightKg: number;
+}
+
+/** A weigh-in with the trend weight as of its date, in kg (ADR-0006). */
+export interface TrendPoint extends WeighIn {
+  trendKg: number;
+}
+
+/**
+ * GET /api/weight-trend: every weigh-in with its trend, oldest first, and how far the trend moved
+ * over the 7 and 30 days up to today (null without a weigh-in that far back).
+ */
+export interface WeightTrend {
+  points: TrendPoint[];
+  change7Kg: number | null;
+  change30Kg: number | null;
 }
 
 /** POST /api/weigh-ins: the saved weigh-in, and the weight it replaced on that date, if any. */
@@ -31,7 +47,7 @@ const UNSAVED = -1;
 /**
  * The signed-in user's weigh-ins, newest first, as the app shows them. Saves go through the
  * optimistic update layer, so they show at once, roll back if the server refuses them, and offer
- * undo once saved. One weigh-in per local date: saving on a date that has one replaces it
+ * undo once saved. The trend (ADR-0006) is the server's, fetched again after each saved change. One weigh-in per local date: saving on a date that has one replaces it
  * (user story 39).
  */
 @Injectable({ providedIn: 'root' })
@@ -39,12 +55,16 @@ export class WeighIns {
   private readonly http = inject(HttpClient);
   private readonly optimistic = inject(Optimistic);
   private readonly session = inject(Session);
+  private readonly device = inject(Device);
 
   private readonly list = signal<WeighIn[]>([]);
   private readonly loadedOnce = signal(false);
   private readonly loadFailedLast = signal(false);
+  private readonly trendHeld = signal<WeightTrend | undefined>(undefined);
   /** Counts local changes, so a load answered after one can tell it is out of date. */
   private changes = 0;
+  /** Counts trend requests, so only the newest one's answer is kept. */
+  private trendRequests = 0;
   /** Newest local date first. */
   readonly all = this.list.asReadonly();
   /** False until the first load answers, so a screen can tell "none yet" from "not loaded". */
@@ -52,6 +72,11 @@ export class WeighIns {
   /** The last load failed; a screen can say so. */
   readonly loadFailed = this.loadFailedLast.asReadonly();
   readonly latest = computed<WeighIn | undefined>(() => this.list()[0]);
+  /**
+   * The trend as the server last derived it; undefined until it first answers. It follows a change
+   * once the server has saved it, while the weigh-ins themselves change at once.
+   */
+  readonly trend = this.trendHeld.asReadonly();
 
   constructor() {
     // The store outlives a session: never show one user's weigh-ins to the next (user story 12).
@@ -72,6 +97,20 @@ export class WeighIns {
       },
       error: () => this.loadFailedLast.set(true),
     });
+    this.loadTrend();
+  }
+
+  /** Fetches the trend as of the device's today (ADR-0008). */
+  private loadTrend(): void {
+    const request = ++this.trendRequests;
+    this.http
+      .get<WeightTrend>('/api/weight-trend', { params: { localDate: this.device.today() } })
+      .subscribe({
+        // Only the newest request's answer: an older one may predate a change.
+        next: (trend) => {
+          if (request === this.trendRequests) this.trendHeld.set(trend);
+        },
+      });
   }
 
   /** The weigh-in on a local date, if there is one. */
@@ -85,21 +124,82 @@ export class WeighIns {
     await this.optimistic.run<Saved>({
       apply: () => this.putOn(localDate, { id: before?.id ?? UNSAVED, localDate, weightKg }),
       revert: () => this.putOn(localDate, before),
-      send: async () => {
-        const saved = await firstValueFrom(
-          this.http.post<Saved>('/api/weigh-ins', {
-            localDate,
-            weightKg,
-            loggedAt: loggedAt.toISOString(),
-          }),
-        );
-        // A new weigh-in now has its real id, which its undo (or a later edit) needs.
-        this.putOn(localDate, { id: saved.id, localDate, weightKg: saved.weightKg });
-        return saved;
-      },
+      send: () => this.post(localDate, weightKg, loggedAt),
       failureMessage: "Couldn't save your weigh-in. Check your connection and try again.",
       undo: (saved) => this.undoOf(saved, units),
     });
+  }
+
+  /** Changes a weigh-in's weight (user story 42); its local date stays. */
+  async edit(weighIn: WeighIn, weightKg: number): Promise<void> {
+    await this.optimistic.run({
+      ...this.weightChange(weighIn, weightKg),
+      failureMessage: "Couldn't change your weigh-in. Check your connection and try again.",
+      undo: () => ({
+        message: 'Weigh-in changed',
+        change: {
+          ...this.weightChange({ ...weighIn, weightKg }, weighIn.weightKg),
+          failureMessage: "Couldn't undo your change.",
+        },
+      }),
+    });
+  }
+
+  /** Deletes a weigh-in (user story 42); undo weighs in again on its date. */
+  async delete(weighIn: WeighIn): Promise<void> {
+    await this.optimistic.run({
+      ...this.removal(weighIn),
+      failureMessage: "Couldn't delete your weigh-in. Check your connection and try again.",
+      undo: () => ({
+        message: 'Weigh-in deleted',
+        change: {
+          apply: () => this.putOn(weighIn.localDate, { ...weighIn, id: UNSAVED }),
+          revert: () => this.putOn(weighIn.localDate, undefined),
+          // The server gives it a new id. Its logged-at time becomes now: the list doesn't hold the old one.
+          send: () => this.post(weighIn.localDate, weighIn.weightKg, this.device.now()),
+          failureMessage: "Couldn't undo your delete.",
+        },
+      }),
+    });
+  }
+
+  /** Saves a weigh-in on its date (POST), then holds it under the id the server gave it. */
+  private async post(localDate: string, weightKg: number, loggedAt: Date): Promise<Saved> {
+    const saved = await this.saved(
+      this.http.post<Saved>('/api/weigh-ins', {
+        localDate,
+        weightKg,
+        loggedAt: loggedAt.toISOString(),
+      }),
+    );
+    // A new weigh-in now has its real id, which its undo (or a later edit) needs.
+    this.putOn(localDate, { id: saved.id, localDate, weightKg: saved.weightKg });
+    return saved;
+  }
+
+  /** Takes a saved weigh-in out: at once here, then on the server (DELETE). */
+  private removal(weighIn: WeighIn) {
+    return {
+      apply: () => this.putOn(weighIn.localDate, undefined),
+      revert: () => this.putOn(weighIn.localDate, weighIn),
+      send: () => this.saved(this.http.delete<void>(`/api/weigh-ins/${weighIn.id}`)),
+    };
+  }
+
+  /** Sets a saved weigh-in's weight: at once here, then on the server (PUT). */
+  private weightChange(weighIn: WeighIn, weightKg: number) {
+    return {
+      apply: () => this.putOn(weighIn.localDate, { ...weighIn, weightKg }),
+      revert: () => this.putOn(weighIn.localDate, weighIn),
+      send: () => this.saved(this.http.put<WeighIn>(`/api/weigh-ins/${weighIn.id}`, { weightKg })),
+    };
+  }
+
+  /** Sends a change; once the server has saved it, fetches the trend it changed (ADR-0006). */
+  private async saved<T>(request: Observable<T>): Promise<T> {
+    const answer = await firstValueFrom(request);
+    this.loadTrend();
+    return answer;
   }
 
   /** What takes a saved weigh-in back: delete a new one, or put back the weight it replaced. */
@@ -113,23 +213,13 @@ export class WeighIns {
     if (replaced === null) {
       return {
         message: 'Weigh-in saved',
-        change: {
-          apply: () => this.putOn(saved.localDate, undefined),
-          revert: () => this.putOn(saved.localDate, savedWeighIn),
-          send: () => firstValueFrom(this.http.delete<void>(`/api/weigh-ins/${saved.id}`)),
-          failureMessage: "Couldn't undo your weigh-in.",
-        },
+        change: { ...this.removal(savedWeighIn), failureMessage: "Couldn't undo your weigh-in." },
       };
     }
     return {
       message: `Replaced the earlier ${formatWeight(replaced, units)}`,
       change: {
-        apply: () => this.putOn(saved.localDate, { ...savedWeighIn, weightKg: replaced }),
-        revert: () => this.putOn(saved.localDate, savedWeighIn),
-        send: () =>
-          firstValueFrom(
-            this.http.put<WeighIn>(`/api/weigh-ins/${saved.id}`, { weightKg: replaced }),
-          ),
+        ...this.weightChange(savedWeighIn, replaced),
         failureMessage: "Couldn't undo your weigh-in.",
       },
     };
@@ -139,6 +229,7 @@ export class WeighIns {
     this.list.set([]);
     this.loadedOnce.set(false);
     this.loadFailedLast.set(false);
+    this.trendHeld.set(undefined);
   }
 
   /** Sets the weigh-in on a local date (none, to remove it), keeping the newest first. */
