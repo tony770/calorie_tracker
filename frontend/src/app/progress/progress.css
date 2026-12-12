@@ -1,0 +1,86 @@
+.progress {
+  display: grid;
+  gap: var(--space-5);
+  max-width: var(--content-max);
+  margin-inline: auto;
+}
+
+h2,
+h3 {
+  margin: 0;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.trend-weight {
+  display: grid;
+  margin: 0;
+}
+
+.trend-weight .numeric {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+}
+
+.caption,
+dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.changes {
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+/* The number above, its label below. */
+.changes div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+}
+
+dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.weigh-ins {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weigh-ins li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.weigh-ins li:has(app-weigh-in-sheet) {
+  display: block;
+  padding-block: var(--space-2);
+}
+
+.date {
+  flex: 1;
+}
+
+.weight {
+  font-weight: var(--weight-bold);
+}
+
+.error {
+  color: var(--color-error);
+}

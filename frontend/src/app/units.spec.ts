@@ -1,4 +1,11 @@
-import { cmToFeetInches, feetInchesToCm, formatWeight, fromStoredKg, toStoredKg } from './units';
+import {
+  cmToFeetInches,
+  feetInchesToCm,
+  formatWeight,
+  formatWeightChange,
+  fromStoredKg,
+  toStoredKg,
+} from './units';
 
 /** Pure unit conversion (ADR-0009): storage is metric, the user sees and types their display units. */
 describe('Body weight units', () => {
@@ -62,5 +69,17 @@ describe('formatWeight', () => {
   it("shows a stored weight in the user's units, with the unit", () => {
     expect(formatWeight(102.058, 'imperial')).toBe('225 lb');
     expect(formatWeight(80.25, 'metric')).toBe('80.3 kg');
+  });
+});
+
+describe('formatWeightChange', () => {
+  it("signs a change in the user's units, with a true minus", () => {
+    expect(formatWeightChange(-0.6, 'imperial')).toBe('−1.3 lb');
+    expect(formatWeightChange(0.4, 'metric')).toBe('+0.4 kg');
+  });
+
+  it('shows a change too small to read as no change, unsigned', () => {
+    expect(formatWeightChange(0.02, 'metric')).toBe('0 kg');
+    expect(formatWeightChange(-0.04, 'metric')).toBe('0 kg');
   });
 });

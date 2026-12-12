@@ -1,0 +1,83 @@
+<section class="progress" data-testid="progress">
+  <h2>Progress</h2>
+
+  @if (summary(); as summary) {
+    <div class="summary">
+      <p class="trend-weight">
+        <span class="numeric" data-testid="trend-weight">{{ summary.weight }}</span>
+        <span class="caption">trend weight</span>
+      </p>
+      <!-- A change is a direction, never good or bad: neutral ink (DESIGN.md, the Never-Red Rule). -->
+      <dl class="changes">
+        <div data-testid="change-7">
+          <dd class="numeric">{{ summary.change7 }}</dd>
+          <dt>7 days</dt>
+        </div>
+        <div data-testid="change-30">
+          <dd class="numeric">{{ summary.change30 }}</dd>
+          <dt>30 days</dt>
+        </div>
+      </dl>
+    </div>
+  }
+
+  @if (units(); as units) {
+    @if (weighIns.all().length > 0) {
+      <app-trend-chart
+        [weighIns]="weighIns.all()"
+        [trend]="weighIns.trend()?.points ?? []"
+        [today]="today"
+        [days]="chartDays"
+        [units]="units"
+        [label]="chartLabel()"
+      />
+
+      <h3>Weigh-ins</h3>
+      <!-- Also the chart's table view: every value it draws, readable without hovering. -->
+      <ul class="weigh-ins">
+        @for (weighIn of weighIns.all(); track weighIn.localDate) {
+          <li data-testid="weigh-in-row">
+            @if (editingDate() === weighIn.localDate) {
+              <app-weigh-in-sheet
+                [units]="units"
+                [editing]="weighIn"
+                (closed)="editingDate.set(undefined)"
+              />
+            } @else {
+              <span class="date">{{ date(weighIn) }}</span>
+              <span class="weight numeric">{{ weight(weighIn, units) }}</span>
+              <button
+                type="button"
+                appButton
+                variant="quiet"
+                data-testid="edit-weigh-in"
+                [attr.aria-label]="'Edit ' + date(weighIn)"
+                (click)="editingDate.set(weighIn.localDate)"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                appButton
+                variant="quiet"
+                data-testid="delete-weigh-in"
+                [attr.aria-label]="'Delete ' + date(weighIn)"
+                (click)="delete(weighIn)"
+              >
+                Delete
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    } @else if (weighIns.loaded()) {
+      <p>No weigh-ins yet. Weigh in from Home and your trend starts here.</p>
+    }
+  }
+
+  @if (weighIns.loadFailed()) {
+    <p class="error" role="alert">
+      Can't load your weigh-ins. Check your connection and reopen Progress.
+    </p>
+  }
+</section>

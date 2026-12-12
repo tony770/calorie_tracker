@@ -52,3 +52,13 @@ function round(value: number, decimals: number): number {
   const factor = 10 ** decimals;
   return Math.round(value * factor) / factor;
 }
+
+/**
+ * A change in stored kg as the user reads it, signed: "−1.3 lb", "+0.4 kg", or "0 kg" when it
+ * rounds to nothing. A true minus sign (U+2212), as on the ring.
+ */
+export function formatWeightChange(kg: number, units: DisplayUnits): string {
+  const change = fromStoredKg(Math.abs(kg), units);
+  if (change === 0) return `0 ${weightUnit(units)}`;
+  return `${kg < 0 ? '−' : '+'}${change} ${weightUnit(units)}`;
+}

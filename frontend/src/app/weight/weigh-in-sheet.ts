@@ -16,7 +16,7 @@ import { Button } from '../ui/button';
 import { Keypad } from '../ui/keypad';
 import { Stepper } from '../ui/stepper';
 import { DisplayUnits, formatWeight, fromStoredKg, toStoredKg, weightUnit } from '../units';
-import { WeighIns } from './weigh-ins';
+import { WeighIn, WeighIns } from './weigh-ins';
 
 /** Fine adjustment per tap (ticket 07): a typical day-to-day change, not a plate step. */
 const STEP = { metric: 0.1, imperial: 0.2 } as const;
@@ -24,7 +24,10 @@ const STEP = { metric: 0.1, imperial: 0.2 } as const;
 const MAX = { metric: 999, imperial: 2200 } as const;
 
 /**
- * The quick weigh-in (user stories 38, 39, 43): opens prefilled with the latest weigh-in, so saving is
+ * The quick weigh-in (user stories 38, 39, 43), and the edit of a past one (story 42) when given
+ * `editing`: then it starts from that weigh-in's weight and saves a new weight on the same date.
+ *
+ * The quick weigh-in: opens prefilled with the latest weigh-in, so saving is
  * one more tap. +/− for small changes, the keypad for a different number (ADR-0014). The date is
  * today unless the user picks an earlier one; if that date has a weigh-in, the sheet says it will be
  * replaced. Saving closes the sheet at once: the save itself is optimistic.
@@ -36,7 +39,7 @@ const MAX = { metric: 999, imperial: 2200 } as const;
   host: { '(keydown.escape)': 'closed.emit()' },
   template: `
     <section class="sheet" data-testid="weigh-in-sheet" aria-labelledby="weigh-in-title">
-      <h3 id="weigh-in-title" tabindex="-1" #title>Weigh in</h3>
+      <h3 id="weigh-in-title" tabindex="-1" #title>{{ heading() }}</h3>
 
       @if (typing()) {
         <app-keypad label="Weight" [unit]="unit()" [decimals]="1" [max]="max()" [(entry)]="entry" />
@@ -56,19 +59,22 @@ const MAX = { metric: 999, imperial: 2200 } as const;
         </button>
       }
 
-      <label class="date">
-        Date
-        <input
-          type="date"
-          data-testid="weigh-in-date"
-          required
-          [value]="date()"
-          [max]="today"
-          (change)="pickDate($event)"
-        />
-      </label>
-      @if (replaces(); as notice) {
-        <p class="notice" data-testid="weigh-in-replaces">{{ notice }}</p>
+      <!-- An edit keeps its date: moving a weigh-in is delete, then weigh in on the other date. -->
+      @if (!editing()) {
+        <label class="date">
+          Date
+          <input
+            type="date"
+            data-testid="weigh-in-date"
+            required
+            [value]="date()"
+            [max]="today"
+            (change)="pickDate($event)"
+          />
+        </label>
+        @if (replaces(); as notice) {
+          <p class="notice" data-testid="weigh-in-replaces">{{ notice }}</p>
+        }
       }
 
       <div class="actions">
@@ -91,6 +97,8 @@ const MAX = { metric: 999, imperial: 2200 } as const;
 })
 export class WeighInSheet {
   readonly units = input.required<DisplayUnits>();
+  /** The weigh-in to edit; without one, the sheet weighs in. */
+  readonly editing = input<WeighIn>();
   /** Saved or cancelled: the parent hides the sheet. */
   readonly closed = output<void>();
 
@@ -103,14 +111,20 @@ export class WeighInSheet {
   protected readonly step = computed(() => STEP[this.units()]);
   protected readonly max = computed(() => MAX[this.units()]);
 
+  protected readonly heading = computed(() => {
+    const editing = this.editing();
+    return editing ? `Edit ${formatLocalDate(editing.localDate, this.today)}` : 'Weigh in';
+  });
+  private readonly startFrom = computed(() => this.editing() ?? this.weighIns.latest());
+
   /** With no weigh-in to start from, there's nothing to step: type one. */
-  protected readonly typing = signal(this.weighIns.latest() === undefined);
+  protected readonly typing = linkedSignal(() => this.startFrom() === undefined);
   /** The keypad's text, such as "79." while typing. */
   protected readonly entry = signal('');
   /** The stepper's value in the user's units, starting from the latest weigh-in. */
   protected readonly weight = linkedSignal(() => {
-    const latest = this.weighIns.latest();
-    return latest ? fromStoredKg(latest.weightKg, this.units()) : 0;
+    const from = this.startFrom();
+    return from ? fromStoredKg(from.weightKg, this.units()) : 0;
   });
 
   private readonly chosen = computed(() => (this.typing() ? Number(this.entry()) : this.weight()));
@@ -145,9 +159,16 @@ export class WeighInSheet {
 
   protected save(): void {
     if (!this.canSave()) return;
+    const weightKg = toStoredKg(this.chosen(), this.units());
+    const editing = this.editing();
+    if (editing) {
+      void this.weighIns.edit(editing, weightKg);
+      this.closed.emit();
+      return;
+    }
     void this.weighIns.save({
       localDate: this.date(),
-      weightKg: toStoredKg(this.chosen(), this.units()),
+      weightKg,
       loggedAt: this.device.now(),
       units: this.units(),
     });
