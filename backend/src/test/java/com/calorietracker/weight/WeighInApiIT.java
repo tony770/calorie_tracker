@@ -33,8 +33,12 @@ class WeighInApiIT {
     @LocalServerPort
     int port;
 
-    /** Onboards a new user, whose onboarding weight becomes their first weigh-in. */
     ApiClient onboardedUser(String name, double weightKg) {
+        return onboardedUser(port, name, weightKg);
+    }
+
+    /** Onboards a new user on {@link #ONBOARDING_DATE}, whose onboarding weight becomes their first weigh-in. */
+    static ApiClient onboardedUser(int port, String name, double weightKg) {
         ApiClient user = ApiClient.signedIn(port, name);
         user.post("/api/onboarding", Map.of(
                 "displayUnits", "metric",
