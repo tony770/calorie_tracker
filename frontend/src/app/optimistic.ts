@@ -9,8 +9,11 @@ export interface OptimisticChange<R> {
   revert(): void;
   /** Saves the change. A rejected promise means it didn't save. */
   send(): Promise<R>;
-  /** Shown when the save fails, such as "Couldn't save your weigh-in". */
-  failureMessage: string;
+  /**
+   * Shown when the save fails, such as "Couldn't save your weigh-in"; or worded from the error, when
+   * a refusal (such as a 409) means something other than "try again".
+   */
+  failureMessage: string | ((error: unknown) => string);
   /**
    * Once saved, what the undo toast says and the change that takes this one back (user story 37),
    * built from the server's answer: undoing a new weigh-in needs the id the server gave it. Omit
@@ -40,9 +43,10 @@ export class Optimistic {
     let saved: R;
     try {
       saved = await change.send();
-    } catch {
+    } catch (error) {
       change.revert();
-      this.toasts.fail(change.failureMessage);
+      const { failureMessage } = change;
+      this.toasts.fail(typeof failureMessage === 'string' ? failureMessage : failureMessage(error));
       return undefined;
     }
     if (change.undo) {

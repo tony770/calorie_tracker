@@ -64,6 +64,22 @@ describe('Optimistic', () => {
     });
   });
 
+  it('words the failure from the error when the change says how', async () => {
+    const request = pendingRequest<void>();
+    const saved = optimistic.run({
+      apply: () => weights.update((list) => [...list, 79.6]),
+      revert: () => weights.update((list) => list.filter((w) => w !== 79.6)),
+      send: () => request.promise,
+      failureMessage: (error) => `Refused: ${(error as Error).message}`,
+    });
+
+    request.reject(new Error('name taken'));
+    await saved;
+
+    expect(weights()).toEqual([80]);
+    expect(toasts.current()).toMatchObject({ kind: 'failure', message: 'Refused: name taken' });
+  });
+
   describe('undo', () => {
     /** Adds a weight with undo; the server answers with the saved weight's id. */
     function addWeightWithUndo(
