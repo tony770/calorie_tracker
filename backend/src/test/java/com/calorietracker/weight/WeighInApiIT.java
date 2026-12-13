@@ -33,6 +33,7 @@ class WeighInApiIT {
     @LocalServerPort
     int port;
 
+    /** Onboards a new user, whose onboarding weight becomes their first weigh-in. */
     ApiClient onboardedUser(String name, double weightKg) {
         return onboardedUser(port, name, weightKg);
     }

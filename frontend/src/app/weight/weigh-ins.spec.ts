@@ -309,6 +309,18 @@ describe('WeighIns', () => {
     expect(weighIns.trend()?.points[0].trendKg).toBe(81);
   });
 
+  it('says when the trend could not be loaded, and stops saying so once it loads', () => {
+    weighIns.load();
+    api.expectOne('/api/weigh-ins').flush([]);
+    api.expectOne(TREND_URL).flush(null, { status: 500, statusText: 'Server Error' });
+    expect(weighIns.trendFailed()).toBe(true);
+
+    weighIns.load();
+    api.expectOne('/api/weigh-ins').flush([]);
+    api.expectOne(TREND_URL).flush(trendOf([]));
+    expect(weighIns.trendFailed()).toBe(false);
+  });
+
   it('says when the weigh-ins could not be loaded', () => {
     weighIns.load();
     api.expectOne('/api/weigh-ins').flush(null, { status: 500, statusText: 'Server Error' });

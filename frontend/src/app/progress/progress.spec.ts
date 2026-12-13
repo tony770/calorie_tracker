@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideApiHttpClient } from '../app.config';
 import { routes } from '../app.routes';
 import { Device } from '../device';
+import { Toasts } from '../ui/toasts';
 
 /**
  * The Progress tab at /progress (user stories 40–42), with the API faked at the HTTP boundary and
@@ -76,12 +77,14 @@ describe('Progress', () => {
   const rows = (page: HTMLElement) =>
     [...page.querySelectorAll('[data-testid="weigh-in-row"]')].map(
       (row) =>
-        `${row.querySelector('.date')!.textContent!.trim()} ${row.querySelector('.weight')!.textContent!.trim()}`,
+        `${row.querySelector('[data-testid="weigh-in-date"]')!.textContent!.trim()} ${row.querySelector('[data-testid="weigh-in-weight"]')!.textContent!.trim()}`,
     );
 
   /** A change's value, such as "−1.3 lb" for change-7. */
   const change = (page: HTMLElement, testId: string) =>
-    page.querySelector(`[data-testid="${testId}"] dd`)!.textContent!.trim();
+    page
+      .querySelector(`[data-testid="${testId}"] [data-testid="change-value"]`)!
+      .textContent!.trim();
 
   it("shows the trend weight and how it changed, in the user's units", async () => {
     const page = await open({ units: 'imperial' });
@@ -119,6 +122,41 @@ describe('Progress', () => {
 
     expect(rows(page)).toEqual(['Dec 9 80.2 kg']);
     api.expectOne({ method: 'DELETE', url: '/api/weigh-ins/1' });
+  });
+
+  it("can't edit or delete a weigh-in until the server has saved it", async () => {
+    const page = await open();
+    // Undo a delete: the weigh-in comes back at once, but has no id until the server answers.
+    tap(page, '[data-testid="weigh-in-row"]:last-child [data-testid="delete-weigh-in"]');
+    api.expectOne('/api/weigh-ins/1').flush(null, { status: 204, statusText: 'No Content' });
+    await new Promise((resolve) => setTimeout(resolve)); // The delete settles; its undo toast shows.
+    TestBed.inject(Toasts).undo();
+    harness.detectChanges();
+
+    const lastRow = page.querySelector('[data-testid="weigh-in-row"]:last-child')!;
+    expect(
+      lastRow.querySelector<HTMLButtonElement>('[data-testid="edit-weigh-in"]')!.disabled,
+    ).toBe(true);
+    expect(
+      lastRow.querySelector<HTMLButtonElement>('[data-testid="delete-weigh-in"]')!.disabled,
+    ).toBe(true);
+    api.expectOne({ method: 'POST', url: '/api/weigh-ins' });
+  });
+
+  it('says when the trend could not be loaded', async () => {
+    harness = await RouterTestingHarness.create('/progress');
+    TestBed.tick();
+    api.expectOne('/api/profile').flush({ displayUnits: 'metric' });
+    api.expectOne('/api/weigh-ins').flush([dec9]);
+    api
+      .expectOne(`/api/weight-trend?localDate=${TODAY}`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(text(harness.routeNativeElement as HTMLElement, 'trend-error')).toContain(
+      "Can't load your trend",
+    );
   });
 
   it('says how to start when there are no weigh-ins', async () => {

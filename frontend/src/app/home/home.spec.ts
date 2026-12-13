@@ -181,10 +181,25 @@ describe('Home', () => {
 
       const card = page.querySelector<HTMLAnchorElement>('[data-testid="weight-trend"]');
       expect(card?.getAttribute('href')).toBe('/progress');
-      expect(text(page, 'weight-trend', '.trend-caption')).toBe(
-        'Trend 80.4 kg · −0.3 kg this week',
-      );
+      expect(text(page, 'trend-caption')).toBe('Trend 80.4 kg · −0.3 kg this week');
       expect(page.querySelector('[data-testid="weight-trend"] app-trend-chart svg')).not.toBeNull();
+    });
+
+    it('says when the trend could not be loaded, and still shows the latest weigh-in', async () => {
+      harness = await RouterTestingHarness.create('/');
+      TestBed.tick();
+      api.expectOne('/api/dashboard?localDate=2026-12-10').flush(emptyDay);
+      api.expectOne('/api/profile').flush({ displayUnits: 'metric' });
+      api.expectOne('/api/weigh-ins').flush(weighedInYesterday);
+      api
+        .expectOne('/api/weight-trend?localDate=2026-12-10')
+        .flush(null, { status: 500, statusText: 'Server Error' });
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      const page = harness.routeNativeElement as HTMLElement;
+
+      expect(text(page, 'trend-error')).toContain("Can't load your trend");
+      expect(text(page, 'latest-weight')).toBe('Weight 80.2 kg · Dec 9');
     });
 
     it('opens a quick entry prefilled with the latest weigh-in', async () => {

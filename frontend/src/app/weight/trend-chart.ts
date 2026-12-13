@@ -8,14 +8,14 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { formatLocalDate } from '../dates';
+import { addDays, formatLocalDate } from '../dates';
 import { DisplayUnits, formatWeight } from '../units';
 import { Dot, trendChartGeometry } from './trend-chart-geometry';
 import { TrendPoint, WeighIn } from './weigh-ins';
 
 /** Room around the plot, in px: y labels on the left and date labels below on the full chart. */
 const FRAME = {
-  full: { height: 180, top: 8, right: 8, bottom: 22, left: 36 },
+  full: { height: 184, top: 8, right: 8, bottom: 24, left: 40 },
   mini: { height: 56, top: 6, right: 6, bottom: 6, left: 6 },
 } as const;
 
@@ -58,8 +58,8 @@ const FRAME = {
               {{ tick.label }}
             </text>
           }
-          <text class="tick" x="0" [attr.y]="plotHeight() + 16">{{ startLabel() }}</text>
-          <text class="tick" [attr.x]="plotWidth()" [attr.y]="plotHeight() + 16" text-anchor="end">
+          <text class="tick" x="0" [attr.y]="plotHeight() + 18">{{ startLabel() }}</text>
+          <text class="tick" [attr.x]="plotWidth()" [attr.y]="plotHeight() + 18" text-anchor="end">
             today
           </text>
         }
@@ -84,7 +84,12 @@ const FRAME = {
       </g>
     </svg>
     @if (readout(); as readout) {
-      <p class="readout" [style.left.px]="readout.left" aria-hidden="true">
+      <p
+        class="readout"
+        [style.left.px]="readout.left"
+        [style.right.px]="readout.right"
+        aria-hidden="true"
+      >
         <span>{{ readout.date }}</span>
         <span class="numeric">{{ readout.weight }}</span>
         @if (readout.trend) {
@@ -134,12 +139,9 @@ export class TrendChart {
         .join(' ') || null,
   );
   protected readonly lineEnd = computed(() => this.geometry().line.at(-1));
-  protected readonly startLabel = computed(() => {
-    const start = new Date(
-      Date.parse(`${this.today()}T00:00:00Z`) - (this.days() - 1) * 86_400_000,
-    );
-    return formatLocalDate(start.toISOString().slice(0, 10), this.today());
-  });
+  protected readonly startLabel = computed(() =>
+    formatLocalDate(addDays(this.today(), -(this.days() - 1)), this.today()),
+  );
 
   /** The weigh-in nearest the pointer, on the full chart. */
   protected readonly hovered = signal<Dot | undefined>(undefined);
@@ -148,8 +150,12 @@ export class TrendChart {
     if (!dot) return null;
     const { weighIn } = dot;
     const trend = this.trend().find((point) => point.localDate === weighIn.localDate);
+    const x = dot.x + this.frame().left;
+    // Beside the crosshair, on whichever side has more room, so it never runs off the chart.
+    const onLeftHalf = x < this.width() / 2;
     return {
-      left: Math.min(dot.x + this.frame().left, this.width() - 140),
+      left: onLeftHalf ? x + 8 : null,
+      right: onLeftHalf ? null : this.width() - x + 8,
       date: formatLocalDate(weighIn.localDate, this.today()),
       weight: formatWeight(weighIn.weightKg, this.units()),
       trend: trend ? formatWeight(trend.trendKg, this.units()) : null,

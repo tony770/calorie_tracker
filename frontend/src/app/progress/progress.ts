@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { DisplayUnits, formatWeight, formatWeightChange } from '../units';
 import { TrendChart } from '../weight/trend-chart';
 import { WeighInSheet } from '../weight/weigh-in-sheet';
-import { WeighIn, WeighIns } from '../weight/weigh-ins';
+import { WeighIn, WeighIns, isSaved } from '../weight/weigh-ins';
 
 /** The chart's window: about three months, enough to see a direction (user story 40). */
 const CHART_DAYS = 90;
@@ -26,6 +26,7 @@ export class Progress {
   protected readonly today = inject(Device).today();
   protected readonly weighIns = inject(WeighIns);
   protected readonly chartDays = CHART_DAYS;
+  protected readonly isSaved = isSaved;
 
   /** For the user's display units (ADR-0009). */
   private readonly profile = httpResource<{ displayUnits: DisplayUnits }>(() => '/api/profile');

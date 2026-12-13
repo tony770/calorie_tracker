@@ -10,12 +10,12 @@
       <!-- A change is a direction, never good or bad: neutral ink (DESIGN.md, the Never-Red Rule). -->
       <dl class="changes">
         <div data-testid="change-7">
-          <dd class="numeric">{{ summary.change7 }}</dd>
           <dt>7 days</dt>
+          <dd class="numeric" data-testid="change-value">{{ summary.change7 }}</dd>
         </div>
         <div data-testid="change-30">
-          <dd class="numeric">{{ summary.change30 }}</dd>
           <dt>30 days</dt>
+          <dd class="numeric" data-testid="change-value">{{ summary.change30 }}</dd>
         </div>
       </dl>
     </div>
@@ -44,13 +44,17 @@
                 (closed)="editingDate.set(undefined)"
               />
             } @else {
-              <span class="date">{{ date(weighIn) }}</span>
-              <span class="weight numeric">{{ weight(weighIn, units) }}</span>
+              <span class="date" data-testid="weigh-in-date">{{ date(weighIn) }}</span>
+              <span class="weight numeric" data-testid="weigh-in-weight">{{
+                weight(weighIn, units)
+              }}</span>
+              <!-- Not until the server has given it an id: there is nothing yet to change. -->
               <button
                 type="button"
                 appButton
                 variant="quiet"
                 data-testid="edit-weigh-in"
+                [disabled]="!isSaved(weighIn)"
                 [attr.aria-label]="'Edit ' + date(weighIn)"
                 (click)="editingDate.set(weighIn.localDate)"
               >
@@ -61,6 +65,7 @@
                 appButton
                 variant="quiet"
                 data-testid="delete-weigh-in"
+                [disabled]="!isSaved(weighIn)"
                 [attr.aria-label]="'Delete ' + date(weighIn)"
                 (click)="delete(weighIn)"
               >
@@ -73,6 +78,12 @@
     } @else if (weighIns.loaded()) {
       <p>No weigh-ins yet. Weigh in from Home and your trend starts here.</p>
     }
+  }
+
+  @if (weighIns.trendFailed()) {
+    <p class="error" role="alert" data-testid="trend-error">
+      Can't load your trend. Check your connection and reopen Progress.
+    </p>
   }
 
   @if (weighIns.loadFailed()) {

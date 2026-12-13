@@ -1,3 +1,4 @@
+import { addDays } from '../dates';
 import { DisplayUnits, fromStoredKg } from '../units';
 import { TrendPoint, WeighIn } from './weigh-ins';
 
@@ -114,12 +115,6 @@ function yAxis(min: number, max: number, minSpan: number) {
 /** Whole days from one local date to another; read at UTC midnight so no zone can shift them. */
 function daysBetween(from: string, to: string): number {
   return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
-}
-
-function addDays(localDate: string, days: number): string {
-  return new Date(Date.parse(`${localDate}T00:00:00Z`) + days * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
 }
 
 /** Gridline labels: no floating-point tails such as 80.50000000001. */

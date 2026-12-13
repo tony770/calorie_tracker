@@ -44,6 +44,11 @@ export interface NewWeighIn {
 /** Stands in for a weigh-in's id until the server has given it one. */
 const UNSAVED = -1;
 
+/** Whether the server has given this weigh-in its id, so it can be edited or deleted. */
+export function isSaved(weighIn: WeighIn): boolean {
+  return weighIn.id !== UNSAVED;
+}
+
 /**
  * The signed-in user's weigh-ins, newest first, as the app shows them. Saves go through the
  * optimistic update layer, so they show at once, roll back if the server refuses them, and offer
@@ -61,6 +66,7 @@ export class WeighIns {
   private readonly loadedOnce = signal(false);
   private readonly loadFailedLast = signal(false);
   private readonly trendHeld = signal<WeightTrend | undefined>(undefined);
+  private readonly trendFailedLast = signal(false);
   /** Counts local changes, so a load answered after one can tell it is out of date. */
   private changes = 0;
   /** Counts trend requests, so only the newest one's answer is kept. */
@@ -77,6 +83,8 @@ export class WeighIns {
    * once the server has saved it, while the weigh-ins themselves change at once.
    */
   readonly trend = this.trendHeld.asReadonly();
+  /** The last trend request failed; a screen can say so. */
+  readonly trendFailed = this.trendFailedLast.asReadonly();
 
   constructor() {
     // The store outlives a session: never show one user's weigh-ins to the next (user story 12).
@@ -108,7 +116,12 @@ export class WeighIns {
       .subscribe({
         // Only the newest request's answer: an older one may predate a change.
         next: (trend) => {
-          if (request === this.trendRequests) this.trendHeld.set(trend);
+          if (request !== this.trendRequests) return;
+          this.trendHeld.set(trend);
+          this.trendFailedLast.set(false);
+        },
+        error: () => {
+          if (request === this.trendRequests) this.trendFailedLast.set(true);
         },
       });
   }
@@ -165,7 +178,7 @@ export class WeighIns {
 
   /** Saves a weigh-in on its date (POST), then holds it under the id the server gave it. */
   private async post(localDate: string, weightKg: number, loggedAt: Date): Promise<Saved> {
-    const saved = await this.saved(
+    const saved = await this.sendThenRefreshTrend(
       this.http.post<Saved>('/api/weigh-ins', {
         localDate,
         weightKg,
@@ -182,7 +195,7 @@ export class WeighIns {
     return {
       apply: () => this.putOn(weighIn.localDate, undefined),
       revert: () => this.putOn(weighIn.localDate, weighIn),
-      send: () => this.saved(this.http.delete<void>(`/api/weigh-ins/${weighIn.id}`)),
+      send: () => this.sendThenRefreshTrend(this.http.delete<void>(`/api/weigh-ins/${weighIn.id}`)),
     };
   }
 
@@ -191,12 +204,15 @@ export class WeighIns {
     return {
       apply: () => this.putOn(weighIn.localDate, { ...weighIn, weightKg }),
       revert: () => this.putOn(weighIn.localDate, weighIn),
-      send: () => this.saved(this.http.put<WeighIn>(`/api/weigh-ins/${weighIn.id}`, { weightKg })),
+      send: () =>
+        this.sendThenRefreshTrend(
+          this.http.put<WeighIn>(`/api/weigh-ins/${weighIn.id}`, { weightKg }),
+        ),
     };
   }
 
   /** Sends a change; once the server has saved it, fetches the trend it changed (ADR-0006). */
-  private async saved<T>(request: Observable<T>): Promise<T> {
+  private async sendThenRefreshTrend<T>(request: Observable<T>): Promise<T> {
     const answer = await firstValueFrom(request);
     this.loadTrend();
     return answer;
@@ -230,6 +246,7 @@ export class WeighIns {
     this.loadedOnce.set(false);
     this.loadFailedLast.set(false);
     this.trendHeld.set(undefined);
+    this.trendFailedLast.set(false);
   }
 
   /** Sets the weigh-in on a local date (none, to remove it), keeping the newest first. */

@@ -48,12 +48,12 @@ dd {
 .latest-weight {
   margin: 0;
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .trend-caption {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
 }
 
 .latest-weight .numeric {

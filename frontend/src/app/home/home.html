@@ -32,6 +32,12 @@
     </p>
   }
 
+  @if (weighIns.trendFailed()) {
+    <p class="error" role="alert" data-testid="trend-error">
+      Can't load your trend. Check your connection and reopen Home.
+    </p>
+  }
+
   @if (weighIns.loadFailed()) {
     <p class="error" role="alert" data-testid="weigh-ins-error">
       Can't load your weigh-ins. Check your connection and reopen Home.
@@ -69,10 +75,11 @@
   -->
   @if (latestWeight(); as latest) {
     <a class="weight-card" routerLink="/progress" data-testid="weight-trend">
-      <p class="latest-weight" data-testid="latest-weight">
-        Weight <span class="numeric">{{ latest.weight }}</span> · {{ latest.date }}
-      </p>
+      <!-- The trend leads, so a day's water swing never reads as the headline (user story 40). -->
       @if (trendCaption(); as caption) {
+        <p class="trend-caption numeric" data-testid="trend-caption" aria-hidden="true">
+          {{ caption }}
+        </p>
         <app-trend-chart
           size="mini"
           [weighIns]="weighIns.all()"
@@ -82,8 +89,10 @@
           [units]="latest.units"
           [label]="caption"
         />
-        <p class="trend-caption numeric" aria-hidden="true">{{ caption }}</p>
       }
+      <p class="latest-weight" data-testid="latest-weight">
+        Weight <span class="numeric">{{ latest.weight }}</span> · {{ latest.date }}
+      </p>
     </a>
   }
 </section>
