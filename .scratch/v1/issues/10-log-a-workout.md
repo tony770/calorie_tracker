@@ -15,3 +15,10 @@
 - [ ] Discarding an active workout is the only action that asks for confirmation
 - [ ] Seam 3 tests with fake storage, clock, and API: restore after reload, retry until acknowledged, no duplicate on retry
 - [ ] Integration test: finish endpoint is idempotent and scoped to the user
+
+## Comments
+
+**2026-12-13, from ticket 09.** Two things the workout flow has to settle:
+
+- **Deleting an exercise that sets use.** `DELETE /api/exercises/{id}` deletes an own exercise today (no UI). Once sets reference exercises, refuse it (409) or decide what happens to the history.
+- **The catalog offline.** The `Exercises` store holds the catalog in memory only, and creating an exercise needs the network. After a reload with no signal the picker is empty. Either keep the catalog in browser storage with the active workout (ADR-0004) or accept the gap.
