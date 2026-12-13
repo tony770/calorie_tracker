@@ -14,6 +14,7 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -104,7 +105,8 @@ class OnboardingApiIT {
         assertThat(json(alice.get("/api/weigh-ins"))).hasSize(1);
     }
 
-    @Test
+    // Repeated: a race shows up only on some runs, so one run proves little (ticket 27).
+    @RepeatedTest(20)
     void submittingOnboardingTwiceAtOnceOnboardsOnceAndConflictsTheRest() throws Exception {
         ApiClient alice = ApiClient.signedIn(port, "Alice");
         // A double tap, or two tabs: the same session submits several times at the same moment.
