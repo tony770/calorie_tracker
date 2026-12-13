@@ -27,15 +27,8 @@ class Profile {
     @Column(name = "protein_target_g")
     private Integer proteinTargetG;
 
+    /** For JPA only. A profile is created by {@link ProfileInserts}, never by {@code save()} (ticket 27). */
     protected Profile() {}
-
-    Profile(long userId, String displayUnits, BigDecimal heightCm, String timeZone, Integer proteinTargetG) {
-        this.userId = userId;
-        this.displayUnits = displayUnits;
-        this.heightCm = heightCm;
-        this.timeZone = timeZone;
-        this.proteinTargetG = proteinTargetG;
-    }
 
     /** Replaces every field; a null protein target clears it. */
     void edit(String displayUnits, BigDecimal heightCm, String timeZone, Integer proteinTargetG) {

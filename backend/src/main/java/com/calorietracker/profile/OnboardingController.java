@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,12 +45,12 @@ class OnboardingController {
         }
     }
 
-    private final ProfileRepository profiles;
+    private final ProfileInserts profileInserts;
     private final CalorieGoals calorieGoals;
     private final WeighIns weighIns;
 
-    OnboardingController(ProfileRepository profiles, CalorieGoals calorieGoals, WeighIns weighIns) {
-        this.profiles = profiles;
+    OnboardingController(ProfileInserts profileInserts, CalorieGoals calorieGoals, WeighIns weighIns) {
+        this.profileInserts = profileInserts;
         this.calorieGoals = calorieGoals;
         this.weighIns = weighIns;
     }
@@ -62,14 +61,11 @@ class OnboardingController {
     @Operation(summary = "Create the signed-in user's profile, first calorie goal, and first weigh-in; 409 if already onboarded")
     void onboard(@AuthenticationPrincipal SignedInUser user, @RequestBody OnboardingRequest form) {
         form.validate();
-        if (profiles.existsById(user.userId())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Already onboarded");
-        }
-        try {
-            // Flushed now, so a submit racing this one fails on the profiles primary key before writing anything else.
-            profiles.saveAndFlush(new Profile(
-                    user.userId(), form.displayUnits(), form.heightCm(), form.timeZone(), form.proteinTargetG()));
-        } catch (DataIntegrityViolationException alreadyOnboarded) {
+        // The profile insert decides who onboards: a submit racing this one waits for it, inserts nothing,
+        // and rolls back here before writing the goal or the weigh-in (ticket 27).
+        boolean inserted = profileInserts.insertIfAbsent(
+                user.userId(), form.displayUnits(), form.heightCm(), form.timeZone(), form.proteinTargetG());
+        if (!inserted) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Already onboarded");
         }
         calorieGoals.set(user.userId(), form.localDate(), form.calorieGoal());
