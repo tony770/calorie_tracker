@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 /**
- * A tab whose screen has not been built yet (Diary, Workouts). It shows the route's title,
+ * A tab whose screen has not been built yet (Diary). It shows the route's title,
  * so the bottom tabs lead somewhere real until their tickets land.
  */
 @Component({
