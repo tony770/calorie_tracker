@@ -57,7 +57,8 @@ Domain terms for the calorie tracker. Use these words in code, issues, and tests
 ## Weight
 
 - **Weigh-in**: one body-weight reading per local date; a second one that day replaces the first.
-- **Trend weight**: exponential moving average of weigh-ins (α ≈ 0.1). The trend line is the primary signal; raw weigh-ins are faint dots.
+- **Trend weight**: exponential moving average of weigh-ins, α = 0.1 per day: after a gap of n days a weigh-in pulls the trend 1 − 0.9ⁿ of the way (ADR-0018). The trend line is the primary signal; raw weigh-ins are faint dots. Derived on read, never stored (ADR-0006).
+- **Trend change**: how far the trend weight moved over the last 7 or 30 days, as of a local date; none until there is a weigh-in that far back. Shown signed and in neutral ink: a direction, never good or bad.
 
 ## Dashboard
 

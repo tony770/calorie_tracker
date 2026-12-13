@@ -207,7 +207,7 @@ A mobile-first, installable web app where **workouts and weight are as fast to l
   - unit conversion
 - **Dashboard read model:** a single endpoint for a local date returns:
   - goal, eaten, burned, remaining (goal − eaten + burned), protein and its target
-  - the trend summary, streak, weekly workout count, and whether that day has entries
+  - the trend summary, streak, weekly workout count, and whether that day has entries (the trend summary is served by `GET /api/weight-trend` instead: ADR-0018)
 - **Derived data (ADR-0006):** PRs, trend weight, and streaks are computed from source data on read, never stored. Edits and deletes automatically update them.
 
 ### Frontend modules
