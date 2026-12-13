@@ -54,18 +54,6 @@ type Sheet = { kind: 'create'; name: string } | { kind: 'edit'; exercise: Exerci
       <p class="visually-hidden" aria-live="polite">{{ resultsAnnouncement() }}</p>
 
       <ul class="results" data-testid="exercise-results">
-        @if (result().create; as name) {
-          <li>
-            <button
-              type="button"
-              class="create"
-              data-testid="create-exercise"
-              (click)="sheet.set({ kind: 'create', name })"
-            >
-              <span aria-hidden="true">+</span> Create “{{ name }}”
-            </button>
-          </li>
-        }
         @for (exercise of result().matches; track exercise.id) {
           <li data-testid="exercise-row">
             @if (pickable()) {
@@ -98,6 +86,19 @@ type Sheet = { kind: 'create'; name: string } | { kind: 'edit'; exercise: Exerci
                 Edit
               </button>
             }
+          </li>
+        }
+        <!-- Last: a match is likelier what the user meant than a new exercise (user story 47). -->
+        @if (result().create; as name) {
+          <li>
+            <button
+              type="button"
+              class="create"
+              data-testid="create-exercise"
+              (click)="sheet.set({ kind: 'create', name })"
+            >
+              <span aria-hidden="true">+</span> Create “{{ name }}”
+            </button>
           </li>
         }
       </ul>
