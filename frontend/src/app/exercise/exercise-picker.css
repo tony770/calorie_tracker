@@ -1,0 +1,82 @@
+:host {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.results {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* A whole row is one tap target: name above, type below. */
+.pick,
+.create {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: 2px;
+  min-height: var(--tap-min);
+  padding: var(--space-3) var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+}
+
+button.pick,
+.create {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.pick:active:not(:disabled),
+.create:active {
+  background: var(--color-surface-sunken);
+}
+
+button.pick:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.name {
+  font-weight: var(--weight-medium);
+}
+
+.type {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.create {
+  display: flex;
+  align-items: center;
+  font-weight: var(--weight-bold);
+}
+
+.status {
+  margin: 0;
+  color: var(--color-text-muted);
+}
