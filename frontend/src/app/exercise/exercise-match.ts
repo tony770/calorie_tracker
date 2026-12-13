@@ -14,6 +14,11 @@ export function normalizedName(name: string): string {
   return name.trim().replace(/\s+/g, ' ');
 }
 
+/** Whether two names are the same exercise's, as the server compares them (ignoring case). */
+export function sameName(a: string, b: string): boolean {
+  return normalizedName(a).toLowerCase() === normalizedName(b).toLowerCase();
+}
+
 function words(text: string): string[] {
   return text
     .toLowerCase()
@@ -45,8 +50,6 @@ export function matchExercises<T extends { name: string }>(
   }
 
   const name = normalizedName(query);
-  const taken = exercises.some(
-    (exercise) => normalizedName(exercise.name).toLowerCase() === name.toLowerCase(),
-  );
+  const taken = exercises.some((exercise) => sameName(exercise.name, name));
   return { matches: [...startsWithQuery, ...rest], create: name === '' || taken ? null : name };
 }

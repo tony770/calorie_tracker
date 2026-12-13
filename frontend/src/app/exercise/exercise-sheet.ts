@@ -11,20 +11,14 @@ import {
 } from '@angular/core';
 import { Button } from '../ui/button';
 import { stepValue } from '../ui/stepper-value';
-import { normalizedName } from './exercise-match';
-import { ExerciseFields, ExerciseType, Exercises } from './exercises';
+import { normalizedName, sameName } from './exercise-match';
+import { EXERCISE_TYPES, ExerciseFields, Exercises } from './exercises';
 
 /** The server's bounds (ExerciseRules). */
 const MAX_NAME_LENGTH = 80;
 /** 0 stands for "the app's default"; otherwise 15 s to 15 min, in 15 s taps. */
 const REST = { step: 15, min: 0, max: 900 };
 const DEFAULT_REST = '2:00';
-
-export const TYPES: { value: ExerciseType; label: string; hint: string }[] = [
-  { value: 'weighted', label: 'Weighted', hint: 'Barbell, machine or cable' },
-  { value: 'dumbbell', label: 'Dumbbell', hint: 'Weight per hand' },
-  { value: 'bodyweight', label: 'Bodyweight', hint: 'Added weight optional' },
-];
 
 /** A rest time as the sheet shows it: "1:30", or the default's for none. */
 export function formatRest(seconds: number | null): string {
@@ -137,7 +131,7 @@ export class ExerciseSheet {
 
   private readonly exercises = inject(Exercises);
 
-  protected readonly types = TYPES;
+  protected readonly types = EXERCISE_TYPES;
   protected readonly maxNameLength = MAX_NAME_LENGTH;
   protected readonly restBounds = REST;
 
@@ -156,11 +150,7 @@ export class ExerciseSheet {
     if (name.length > MAX_NAME_LENGTH) return `Up to ${MAX_NAME_LENGTH} characters.`;
     const taken = this.exercises
       .all()
-      .some(
-        (other) =>
-          other.id !== this.editingId() &&
-          normalizedName(other.name).toLowerCase() === name.toLowerCase(),
-      );
+      .some((other) => other.id !== this.editingId() && sameName(other.name, name));
     return taken ? `There's already an exercise called ${name}.` : null;
   });
 

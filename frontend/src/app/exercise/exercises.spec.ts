@@ -135,7 +135,7 @@ describe('Exercises', () => {
       expect(names()).toEqual(['Bench press']);
       expect(toasts.current()).toMatchObject({
         kind: 'failure',
-        message: 'You already have an exercise called Zercher squat.',
+        message: "There's already an exercise called Zercher squat.",
       });
     });
 
@@ -171,6 +171,23 @@ describe('Exercises', () => {
       });
       await settle();
     });
+  });
+
+  it('keeps the catalog from a first load that answers after an exercise was created', async () => {
+    exercises.load();
+    exercises.create({ name: 'Sled push', type: 'weighted', defaultRestSeconds: null });
+
+    api.expectOne({ method: 'GET', url: '/api/exercises' }).flush([bench, pullUp]);
+
+    expect(names()).toEqual(['Bench press', 'Pull-up', 'Sled push']);
+    api.expectOne({ method: 'POST', url: '/api/exercises' }).flush({
+      id: 61,
+      name: 'Sled push',
+      type: 'weighted',
+      defaultRestSeconds: null,
+      custom: true,
+    });
+    await settle();
   });
 
   describe('edit', () => {

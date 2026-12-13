@@ -71,18 +71,20 @@ h3:focus {
   align-content: center;
   min-height: var(--tap-min);
   padding: var(--space-2) var(--space-1);
+  border: 1px solid transparent;
   border-radius: calc(var(--radius-sm) - 2px);
   text-align: center;
   cursor: pointer;
 }
 
 .types label:has(:checked) {
+  border-color: var(--color-border);
   background: var(--color-surface);
-  box-shadow: 0 0 0 1px var(--color-border);
 }
 
+/* The radio itself is hidden, so its label shows the app's focus ring (styles.css). */
 .types label:has(:focus-visible) {
-  outline: 2px solid var(--color-primary);
+  outline: 3px solid var(--color-over);
   outline-offset: 2px;
 }
 

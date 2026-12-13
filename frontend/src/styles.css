@@ -69,6 +69,8 @@
   /* Widest a screen's content gets on large displays. */
   --content-max: 40rem;
   --tab-bar-height: 3.5rem;
+  /* A control that can't be used right now. */
+  --opacity-disabled: 0.45;
   --shadow-raised: 0 4px 16px rgb(31 27 22 / 0.12);
 }
 

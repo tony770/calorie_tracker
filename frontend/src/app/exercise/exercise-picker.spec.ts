@@ -198,6 +198,20 @@ describe('ExercisePicker', () => {
     expect(page.querySelectorAll('[data-testid="edit-exercise"]')).toHaveLength(1);
   });
 
+  it('says when the catalog could not be loaded, and tries again on request', () => {
+    fixture = TestBed.createComponent(ExercisePicker);
+    api.expectOne('/api/exercises').flush(null, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+    page = fixture.nativeElement;
+
+    tap('[data-testid="retry-exercises"]');
+    api.expectOne('/api/exercises').flush([bench]);
+    fixture.detectChanges();
+
+    expect(rowNames()).toEqual(['Bench press']);
+    expect(page.querySelector('[data-testid="exercises-load-failed"]')).toBeNull();
+  });
+
   it('only browses when not pickable: rows are not buttons', () => {
     open({ pickable: false });
 

@@ -35,7 +35,7 @@
   display: grid;
   flex: 1;
   justify-items: start;
-  gap: 2px;
+  gap: var(--space-1);
   min-height: var(--tap-min);
   padding: var(--space-3) var(--space-1);
   border: 0;
@@ -57,7 +57,7 @@ button.pick:active:not(:disabled),
 }
 
 button.pick:disabled {
-  opacity: 0.45;
+  opacity: var(--opacity-disabled);
   cursor: default;
 }
 

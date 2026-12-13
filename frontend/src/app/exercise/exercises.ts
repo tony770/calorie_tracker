@@ -10,6 +10,13 @@ import { Session } from '../session';
  */
 export type ExerciseType = 'weighted' | 'bodyweight' | 'dumbbell';
 
+/** Each type as the app names and explains it, in the order the sheet offers them. */
+export const EXERCISE_TYPES: { value: ExerciseType; label: string; hint: string }[] = [
+  { value: 'weighted', label: 'Weighted', hint: 'Barbell, machine or cable' },
+  { value: 'dumbbell', label: 'Dumbbell', hint: 'Weight per hand' },
+  { value: 'bodyweight', label: 'Bodyweight', hint: 'Added weight optional' },
+];
+
 /** What a user sets on their own exercise. A null rest means the app's default (2:00). */
 export interface ExerciseFields {
   name: string;
@@ -67,13 +74,21 @@ export class Exercises {
     const changesBefore = this.changes;
     this.http.get<Exercise[]>('/api/exercises').subscribe({
       next: (list) => {
-        // A change made while this was on its way isn't in it: keep what is shown instead.
-        if (this.changes === changesBefore) this.list.set(list);
+        // A change made while this was on its way isn't in it: keep each local change over it.
+        this.list.set(this.changes === changesBefore ? list : this.withLocalChanges(list));
         this.loadedOnce.set(true);
         this.loadFailedLast.set(false);
       },
       error: () => this.loadFailedLast.set(true),
     });
+  }
+
+  /** The loaded list, with each exercise changed or created here since in place of the server's. */
+  private withLocalChanges(loaded: Exercise[]): Exercise[] {
+    const local = new Map(this.list().map((exercise) => [exercise.id, exercise]));
+    const merged = loaded.map((exercise) => local.get(exercise.id) ?? exercise);
+    const loadedIds = new Set(loaded.map((exercise) => exercise.id));
+    return byName([...merged, ...this.list().filter((exercise) => !loadedIds.has(exercise.id))]);
   }
 
   /**
@@ -91,10 +106,7 @@ export class Exercises {
         this.put(saved.id, saved);
         return saved;
       },
-      failureMessage: (error) =>
-        isNameTaken(error)
-          ? `You already have an exercise called ${fields.name}.`
-          : "Couldn't create the exercise. Check your connection and try again.",
+      failureMessage: failureMessage('create', fields.name),
     });
   }
 
@@ -103,10 +115,7 @@ export class Exercises {
     const edited: Exercise = { ...exercise, ...fields };
     await this.optimistic.run({
       ...this.change(exercise, edited),
-      failureMessage: (error: unknown) =>
-        isNameTaken(error)
-          ? `You already have an exercise called ${fields.name}.`
-          : "Couldn't change the exercise. Check your connection and try again.",
+      failureMessage: failureMessage('change', fields.name),
       undo: () => ({
         message: 'Exercise changed',
         change: { ...this.change(edited, exercise), failureMessage: "Couldn't undo your change." },
@@ -139,12 +148,22 @@ export class Exercises {
     this.list.update((list) => {
       const others = list.filter((other) => other.id !== id);
       const next = exercise ? [...others, exercise] : others;
-      return next.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      return byName(next);
     });
   }
 }
 
-/** The server refuses a name an exercise the user can see already has (409). */
-function isNameTaken(error: unknown): boolean {
-  return error instanceof HttpErrorResponse && error.status === HttpStatusCode.Conflict;
+function byName(list: Exercise[]): Exercise[] {
+  return list.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+}
+
+/**
+ * Why a create or edit didn't save. The server refuses a name that a global exercise or one of the
+ * user's own already has (409), so the message doesn't say whose it is.
+ */
+function failureMessage(action: 'create' | 'change', name: string) {
+  return (error: unknown) =>
+    error instanceof HttpErrorResponse && error.status === HttpStatusCode.Conflict
+      ? `There's already an exercise called ${name}.`
+      : `Couldn't ${action} the exercise. Check your connection and try again.`;
 }

@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Button } from '../ui/button';
 import { matchExercises } from './exercise-match';
-import { ExerciseSheet, TYPES } from './exercise-sheet';
-import { Exercise, ExerciseFields, Exercises, isSaved } from './exercises';
+import { ExerciseSheet } from './exercise-sheet';
+import { EXERCISE_TYPES, Exercise, ExerciseFields, Exercises, isSaved } from './exercises';
 
 type Sheet = { kind: 'create'; name: string } | { kind: 'edit'; exercise: Exercise };
 
@@ -105,7 +105,16 @@ type Sheet = { kind: 'create'; name: string } | { kind: 'edit'; exercise: Exerci
 
       @if (exercises.loadFailed() && !exercises.loaded()) {
         <p class="status" data-testid="exercises-load-failed">
-          Couldn't load the exercises. Check your connection and try again.
+          Couldn't load the exercises. Check your connection, then
+          <button
+            type="button"
+            appButton
+            variant="quiet"
+            data-testid="retry-exercises"
+            (click)="exercises.load()"
+          >
+            try again
+          </button>
         </p>
       }
     }
@@ -133,7 +142,8 @@ export class ExercisePicker {
   }
 
   protected typeLabel(exercise: Exercise): string {
-    const type = TYPES.find((option) => option.value === exercise.type)?.label ?? exercise.type;
+    const type =
+      EXERCISE_TYPES.find((option) => option.value === exercise.type)?.label ?? exercise.type;
     return exercise.custom ? `${type} · yours` : type;
   }
 
