@@ -248,6 +248,8 @@ Vertical slices, each polished (motion included) before it counts as done. Order
   - food log snapshots surviving food edits
   - demo creation and cleanup
   - cross-user isolation: one user's resources are never readable or writable by another
+
+  **Exception: below HTTP, for a race.** When a case only happens under concurrency, an HTTP test catches it on some runs only. A Seam 1 test may then call the bean that decides the race directly, with the same Spring context and real Postgres, and set up the losing side every time. It still asserts on what's stored, not on internals. Keep the concurrent HTTP test alongside it (as a `@RepeatedTest`). First case: `ProfileInsertsIT` (ticket 27, ADR-0019).
 - **Seam 2 — domain math.** Plain unit tests on the pure functions, focused on edge cases:
   - net burn, including the latest-weigh-in-on-or-before rule
   - Epley at the 12-rep boundary
